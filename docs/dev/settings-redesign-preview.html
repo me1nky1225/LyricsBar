@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LyricsBar 设置界面 · 三个方案预览</title>
+<style>
+  :root{
+    --page:#F4F4F5;
+    --panel:#FFFFFF;
+    --panel-2:#FAFAFB;
+    --line:#E7E7EA;
+    --line-strong:#D9D9DE;
+    --ink:#191A1C;
+    --ink-2:#6B6C74;
+    --ink-3:#9B9CA4;
+    --accent:#0F6CBD;
+    --accent-soft:#EAF2FB;
+    --warn:#C2410C;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(16,17,20,.05), 0 8px 24px rgba(16,17,20,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page);
+    color:var(--ink);
+    font:14px/1.6 "Microsoft YaHei UI","PingFang SC","Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:56px 28px 96px}
+
+  /* ---------- 文档头 ---------- */
+  .doc-head{margin-bottom:40px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px}
+  h1{font-size:30px;line-height:1.3;font-weight:600;margin:0 0 12px;letter-spacing:-.01em}
+  .lede{font-size:14.5px;color:var(--ink-2);max-width:640px;margin:0}
+
+  /* ---------- 诊断 ---------- */
+  .diag{margin:44px 0 48px}
+  .diag h2,.sec-title{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink-3);margin:0 0 18px}
+  .diag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .diag-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px}
+  .diag-card .num{font-size:11px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+  .diag-card h3{font-size:14px;font-weight:600;margin:6px 0 6px}
+  .diag-card p{font-size:12.5px;color:var(--ink-2);margin:0;line-height:1.65}
+
+  /* ---------- 方案切换 ---------- */
+  .tabs{display:flex;gap:6px;background:#EDEDEF;border-radius:12px;padding:4px;width:fit-content;margin-bottom:8px}
+  .tabs button{
+    appearance:none;border:0;background:transparent;color:var(--ink-2);
+    font:600 13px/1 inherit;padding:10px 18px;border-radius:9px;cursor:pointer;
+    transition:background .16s,color .16s,box-shadow .16s;
+  }
+  .tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(16,17,20,.08)}
+  .tabs button:hover{color:var(--ink)}
+  .scheme-note{font-size:13px;color:var(--ink-2);margin:14px 0 26px;max-width:760px}
+  .scheme-note b{color:var(--ink);font-weight:600}
+
+  article[hidden]{display:none}
+
+  /* ---------- 窗口模拟 ---------- */
+  .win{
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:12px;
+    box-shadow:var(--shadow);overflow:hidden;margin:0 auto;
+  }
+  .win-bar{
+    height:38px;display:flex;align-items:center;gap:8px;padding:0 4px 0 14px;
+    border-bottom:1px solid var(--line);background:#FBFBFC;
+  }
+  .win-bar .ico{width:16px;height:16px;border-radius:4px;background:linear-gradient(145deg,#7BD3F7,#2AA7E0);position:relative;flex:none}
+  .win-bar .ico::after{content:"";position:absolute;inset:4px 3px;border-radius:1px;background:
+    linear-gradient(#fff,#fff) 0 0/100% 2px no-repeat,
+    linear-gradient(#fff,#fff) 0 5px/70% 2px no-repeat}
+  .win-bar .t{font-size:12.5px;color:var(--ink-2)}
+  .win-bar .ctrl{margin-left:auto;display:flex;font-size:12px;color:var(--ink-3)}
+  .win-bar .ctrl span{width:34px;height:38px;display:grid;place-items:center}
+  .win-bar .ctrl span:hover{background:#EFEFF2}
+
+  /* ---------- 通用控件 ---------- */
+  .sec-h{font-size:13.5px;font-weight:600;letter-spacing:.01em;margin:0 0 2px}
+  .row{display:flex;align-items:center;gap:16px;min-height:42px}
+  .row + .row{border-top:1px solid #F2F2F4}
+  .row .label{flex:1;min-width:0;font-size:13.5px}
+  .row .label small{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.55;margin-top:1px}
+  .row .ctl{flex:none;display:flex;align-items:center;gap:10px}
+
+  .switch{width:38px;height:22px;border-radius:11px;background:#D6D6DB;position:relative;cursor:pointer;transition:background .18s;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .18s}
+  .switch[aria-checked="true"]{background:var(--accent)}
+  .switch[aria-checked="true"]::after{transform:translateX(16px)}
+
+  .radio{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2);cursor:pointer}
+  .radio i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-strong);background:#fff;position:relative;flex:none}
+  .radio[aria-checked="true"]{color:var(--ink)}
+  .radio[aria-checked="true"] i{border-color:var(--accent)}
+  .radio[aria-checked="true"] i::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--accent)}
+
+  .field{height:32px;border:1px solid var(--line-strong);border-radius:7px;background:#fff;
+    display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--ink);gap:8px;cursor:pointer}
+  .field .chev{width:9px;height:9px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);
+    transform:rotate(45deg) translateY(-2px);margin-left:auto}
+  .field.w160{width:160px}
+  .field.w200{width:200px}
+
+  .val{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+
+  input[type=range]{appearance:none;-webkit-appearance:none;height:20px;background:transparent;width:150px;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+    background:linear-gradient(var(--accent),var(--accent)) 0/var(--p,50%) 100% no-repeat,#E4E4E8}
+  input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:#fff;border:1px solid #C9C9CF;box-shadow:0 1px 2px rgba(0,0,0,.16);margin-top:-5px}
+
+  .swatch{width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.10);cursor:pointer;flex:none}
+  .swatch[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--accent)}
+
+  .btn{height:32px;padding:0 16px;border-radius:7px;font:500 13px/1 inherit;border:1px solid var(--line-strong);
+    background:#fff;color:var(--ink);cursor:pointer}
+  .btn:hover{background:#F7F7F9}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0C5DA3}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+  .btn.ghost:hover{background:#F1F1F3;color:var(--ink)}
+
+  /* ---------- A：侧栏 ---------- */
+  .win-a{max-width:840px}
+  .a-body{display:grid;grid-template-columns:186px 1fr;min-height:520px}
+  .a-nav{background:var(--panel-2);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+  .a-nav .grp{font-size:11px;color:var(--ink-3);letter-spacing:.08em;padding:10px 10px 6px}
+  .a-nav a{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 10px;border-radius:7px;font-size:13px;color:var(--ink-2);text-decoration:none;cursor:pointer;
+  }
+  .a-nav a:hover{background:#F0F0F3;color:var(--ink)}
+  .a-nav a[aria-current="true"]{background:#E9E9EE;color:var(--ink);font-weight:600}
+  .a-nav a .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+  .a-pane{padding:22px 26px 24px;overflow:hidden}
+  .a-pane .pane-h{font-size:17px;font-weight:600;margin:0 0 2px;letter-spacing:-.005em}
+  .a-pane .pane-sub{font-size:12px;color:var(--ink-3);margin:0 0 18px}
+  .a-pane .group + .group{margin-top:26px}
+  .a-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);
+    padding:12px 16px 12px 20px;background:#FBFBFC}
+  .a-foot .tip{font-size:11.5px;color:var(--ink-3)}
+
+  /* ---------- B：分段 + 预览 ---------- */
+  .win-b{max-width:960px}
+  .b-head{padding:18px 22px 0;display:flex;align-items:center;gap:14px}
+  .seg{display:flex;gap:2px;background:#F1F1F4;border-radius:8px;padding:3px}
+  .seg button{appearance:none;border:0;background:transparent;font:500 12.5px/1 inherit;color:var(--ink-2);
+    padding:8px 14px;border-radius:6px;cursor:pointer}
+  .seg button[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(16,17,20,.07)}
+  .b-body{display:grid;grid-template-columns:1fr 300px;gap:0;padding:16px 22px 20px}
+  .b-left{padding-right:26px;border-right:1px solid var(--line)}
+  .b-right{padding-left:22px}
+  .b-right .cap{font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin:0 0 12px}
+  .preview{
+    background:#23262B;border-radius:10px;padding:0;overflow:hidden;position:relative;
+  }
+  .preview .taskbar{
+    height:54px;display:flex;align-items:center;padding:0 12px;gap:10px;
+    background:linear-gradient(180deg,#2C3036,#22252A);
+  }
+  .preview .tb-icon{width:22px;height:22px;border-radius:5px;background:#3A3F46;flex:none}
+  .preview .lyric-strip{
+    display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);
+    border-radius:6px;padding:6px 10px;min-height:44px;flex:1;overflow:hidden;
+  }
+  .preview .cover{width:28px;height:28px;border-radius:5px;background:linear-gradient(135deg,#8E7CFF,#4ECDC4);flex:none}
+  .preview .lines{min-width:0;overflow:hidden}
+  .preview .l1{color:#fff;font-size:var(--pv-size,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;
+    font-weight:var(--pv-weight,400);font-style:var(--pv-italic,normal);letter-spacing:var(--pv-track,0)}
+  .preview .l2{color:rgba(255,255,255,.62);font-size:calc(var(--pv-size,14px) * .86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .preview .prog{height:2px;background:rgba(255,255,255,.16);position:relative}
+  .preview .prog i{position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--pv-color,#fff)}
+  .preview .note{font-size:11.5px;color:var(--ink-3);margin:10px 0 0;line-height:1.6}
+  .b-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:12px 22px;background:#FBFBFC}
+  .b-foot .spacer{flex:1}
+
+  /* ---------- C：折叠单列 ---------- */
+  .win-c{max-width:600px}
+  .c-body{padding:8px 24px 20px;max-height:560px;overflow:auto}
+  .acc{border-bottom:1px solid var(--line)}
+  .acc:last-child{border-bottom:0}
+  .acc-h{display:flex;align-items:center;gap:12px;padding:15px 0;cursor:pointer}
+  .acc-h h3{font-size:13.5px;font-weight:600;margin:0;flex:1}
+  .acc-h .meta{font-size:11.5px;color:var(--ink-3)}
+  .acc-h .chev{width:7px;height:7px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);
+    transform:rotate(45deg);transition:transform .18s}
+  .acc[open] .acc-h .chev{transform:rotate(225deg)}
+  .acc-body{padding:0 0 16px}
+  .acc-body .row{min-height:40px}
+  .info-btn{width:16px;height:16px;border-radius:50%;border:1px solid var(--line-strong);color:var(--ink-3);
+    font-size:10px;display:grid;place-items:center;cursor:pointer;flex:none;background:#fff;line-height:1}
+  .info-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .hint-line{font-size:11.5px;color:var(--ink-3);line-height:1.6;margin:2px 0 8px;display:none}
+  .hint-line.show{display:block}
+  .c-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);
+    padding:12px 24px;background:#FBFBFC}
+
+  /* ---------- 方案说明 ---------- */
+  .spec{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px;margin-top:22px}
+  .spec .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .spec h4{font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin:0 0 8px;font-weight:600}
+  .spec p{font-size:12.5px;color:var(--ink-2);margin:0;line-height:1.7}
+  .spec ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--ink-2);line-height:1.75}
+  .spec li::marker{color:var(--ink-3)}
+
+  /* ---------- 对比表 ---------- */
+  .matrix{margin-top:64px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;padding:13px 16px;font-size:12.5px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;font-size:11.5px;letter-spacing:.06em;color:var(--ink-3);background:var(--panel-2)}
+  tr:last-child td{border-bottom:0}
+  td:first-child{color:var(--ink-2);width:150px}
+  .pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600}
+  .pill.good{background:#E8F5EC;color:#1B7A3D}
+  .pill.mid{background:#FDF1E3;color:#9A5B0B}
+  .pill.bad{background:#FBECEC;color:#A3312B}
+
+  /* ---------- 通用改进 ---------- */
+  .common{margin-top:64px}
+  .common-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .c-item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .c-item h4{font-size:13px;font-weight:600;margin:0 0 6px}
+  .c-item p{font-size:12.5px;color:var(--ink-2);margin:0;line-height:1.7}
+
+  .verdict{margin-top:56px;background:#17181A;color:#EDEDEF;border-radius:14px;padding:30px 32px}
+  .verdict h2{font-size:16px;margin:0 0 10px;font-weight:600}
+  .verdict p{font-size:13.5px;line-height:1.8;color:#B9BAC2;margin:0 0 8px}
+  .verdict b{color:#fff;font-weight:600}
+  .verdict code{background:rgba(255,255,255,.09);padding:1px 6px;border-radius:4px;font-size:12.5px}
+
+  @media (max-width:900px){
+    .diag-grid{grid-template-columns:1fr}
+    .spec{grid-template-columns:1fr}
+    .common-list{grid-template-columns:1fr}
+    .b-body{grid-template-columns:1fr}
+    .b-left{border-right:0;padding-right:0}
+    .b-right{padding-left:0;margin-top:20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="doc-head">
+    <div class="eyebrow">LyricsBar · 设置界面</div>
+    <h1>三个方案，把 15 屏的设置压成一页</h1>
+    <p class="lede">现在的设置页没有结构问题，只有密度问题：7 张卡片、30 多个控件、20 段说明文字全部平铺在一条长滚动里。下面三个方案解决同一件事，代价不同。</p>
+  </header>
+
+  <section class="diag">
+    <h2>现状的六个问题</h2>
+    <div class="diag-grid">
+      <div class="diag-card">
+        <div class="num">01</div>
+        <h3>一条长滚动，没有地标</h3>
+        <p>从「显示」滚到「其它」要过 7 张卡片、约 15 屏。中途想改字号，得先记住它在第几屏。</p>
+      </div>
+      <div class="diag-card">
+        <div class="num">02</div>
+        <h3>说明文字比控件还多</h3>
+        <p>几乎每个选项后面跟一段 2～4 行灰字，解释的是「为什么这么实现」。阅读节奏被打断，真正要点的开关被淹没。</p>
+      </div>
+      <div class="diag-card">
+        <div class="num">03</div>
+        <h3>调完看不见效果</h3>
+        <p>字号、字距、颜色、栏宽、封面开关——全部盲调。改完要切回桌面看任务栏，再切回来改。</p>
+      </div>
+      <div class="diag-card">
+        <div class="num">04</div>
+        <h3>层级反了</h3>
+        <p>页脚把「关闭」做成主题色主按钮，而「恢复默认」是同尺寸描边按钮——一个危险操作和一个无操作按钮抢同一档视觉权重。</p>
+      </div>
+      <div class="diag-card">
+        <div class="num">05</div>
+        <h3>依赖关系没有表达</h3>
+        <p>「曲目信息宽度」只在上面那个开关打开时有效，「固定宽度」只在勾选后才有意义，但两者始终同样醒目。</p>
+      </div>
+      <div class="diag-card">
+        <div class="num">06</div>
+        <h3>控件语义混着</h3>
+        <p>圆圈样式的复选框被用在所有地方，多选和单选看起来一样；滑块值只有一个裸数字，没有单位、不能直接输入。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec-title">方案预览</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="a">方案 A · 侧栏导航</button>
+      <button role="tab" aria-selected="false" data-tab="b">方案 B · 分段 + 实时预览</button>
+      <button role="tab" aria-selected="false" data-tab="c">方案 C · 折叠单列</button>
+    </div>
+
+    <!-- ================= A ================= -->
+    <article id="tab-a">
+      <p class="scheme-note"><b>左栏 6 个分类，右侧只显示当前这一类。</b>永远不用滚过整页，找东西靠分类名而不是记忆。说明文字压成一行，长解释收进右侧的 ⓘ。改动量中等：卡片结构不变，外面套一层导航。</p>
+
+      <div class="win win-a">
+        <div class="win-bar"><span class="ico"></span><span class="t">LyricsBar 设置</span><span class="ctrl"><span>─</span><span>□</span><span>✕</span></span></div>
+        <div class="a-body">
+          <nav class="a-nav">
+            <div class="grp">外观</div>
+            <a aria-current="true"><span>显示</span></a>
+            <a><span>排版</span></a>
+            <a><span>外观与颜色</span><span class="dot"></span></a>
+            <a><span>曲目信息</span></a>
+            <div class="grp">行为</div>
+            <a><span>位置与宽度</span></a>
+            <a><span>歌词来源</span></a>
+            <a><span>高级</span></a>
+          </nav>
+
+          <div class="a-pane">
+            <h2 class="pane-h">显示</h2>
+            <p class="pane-sub">决定任务栏上出现哪些元素。</p>
+
+            <div class="group">
+              <div class="row">
+                <div class="label">在任务栏显示歌词</div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row">
+                <div class="label">第二行<small>下一句 / 翻译 / 音译，优先顺序在下方选择</small></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row">
+                <div class="label">曲目信息块<small>封面右侧的曲名 / 歌手，独立于歌词</small></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row" style="padding-left:14px;border-left:2px solid #EFEFF2;margin-left:-16px">
+                <div class="label">宽度<small>0 = 按曲名 / 歌手自动量宽</small></div>
+                <div class="ctl">
+                  <input type="range" min="0" max="400" value="70" style="--p:17.5%">
+                  <span class="val">70</span>
+                </div>
+              </div>
+              <div class="row">
+                <div class="label">歌曲封面<small>来自播放器；没有封面时显示首字母色块</small></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row">
+                <div class="label">底部播放进度条</div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="false"></span></div>
+              </div>
+            </div>
+
+            <div class="group">
+              <div class="row">
+                <div class="label">逐字擦亮<small>有逐字时间轴就逐字，没有就按整行时长推算</small></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row">
+                <div class="label">纯音乐时显示曲名与歌手</div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row">
+                <div class="label">第二行优先</div>
+                <div class="ctl">
+                  <div class="field w200">翻译 → 音译 → 下一句<span class="chev"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="a-foot">
+          <span class="tip">改动即时生效并自动保存</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn ghost">恢复默认</button>
+            <button class="btn">关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="box"><h4>优点</h4><ul><li>分类一眼可见，找设置靠名字不靠滚</li><li>每页内容少，可以放心加说明文字</li><li>后续加新功能只需多一个导航项</li></ul></div>
+        <div class="box"><h4>代价</h4><ul><li>多一层导航，跨类对比要来回切</li><li>窗口要加宽到 840，窄屏下侧栏会挤</li></ul></div>
+        <div class="box"><h4>改动量</h4><p>中。<code>ScrollViewer</code> 里的 7 张卡片拆成 6 个 <code>Grid</code>，加一个导航列和选中态；控件的 XAML 基本照搬。</p></div>
+      </div>
+    </article>
+
+    <!-- ================= B ================= -->
+    <article id="tab-b" hidden>
+      <p class="scheme-note"><b>顶部五段分类，右侧一条真实比例的任务栏预览。</b>改字号、颜色、封面、进度条，右边立刻变。这是唯一能解决「调完看不见」的方案。说明文字全部压成一行小字，悬停 ⓘ 看完整解释。</p>
+
+      <div class="win win-b">
+        <div class="win-bar"><span class="ico"></span><span class="t">LyricsBar 设置</span><span class="ctrl"><span>─</span><span>□</span><span>✕</span></span></div>
+
+        <div class="b-head">
+          <div class="seg" role="tablist">
+            <button aria-selected="false" data-seg="0">显示</button>
+            <button aria-selected="true" data-seg="1">排版</button>
+            <button aria-selected="false" data-seg="2">位置</button>
+            <button aria-selected="false" data-seg="3">取词</button>
+            <button aria-selected="false" data-seg="4">高级</button>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-left">
+            <div class="group">
+              <div class="row">
+                <div class="label">字体</div>
+                <div class="ctl"><div class="field w160">宋体<span class="chev"></span></div></div>
+              </div>
+              <div class="row">
+                <div class="label">字形</div>
+                <div class="ctl">
+                  <span class="radio" aria-checked="true" data-bold="1"><i></i>加粗</span>
+                  <span class="radio" aria-checked="false" data-italic="1"><i></i>斜体</span>
+                </div>
+              </div>
+              <div class="row">
+                <div class="label">字号</div>
+                <div class="ctl">
+                  <input type="range" id="pv-size" min="8" max="36" value="16" style="--p:28.5%">
+                  <span class="val" id="pv-size-v">16</span>
+                </div>
+              </div>
+              <div class="row">
+                <div class="label">字距</div>
+                <div class="ctl">
+                  <input type="range" id="pv-track" min="0" max="50" value="0" style="--p:0%">
+                  <span class="val" id="pv-track-v">0%</span>
+                </div>
+              </div>
+              <div class="row">
+                <div class="label">行距</div>
+                <div class="ctl">
+                  <input type="range" min="0" max="100" value="0" style="--p:0%">
+                  <span class="val">0%</span>
+                </div>
+              </div>
+              <div class="row">
+                <div class="label">未唱部分不透明度</div>
+                <div class="ctl">
+                  <input type="range" min="0" max="100" value="30" style="--p:30%">
+                  <span class="val">30%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="group" style="margin-top:20px">
+              <div class="row">
+                <div class="label">对齐方式</div>
+                <div class="ctl"><div class="field w160">左对齐<span class="chev"></span></div></div>
+              </div>
+              <div class="row">
+                <div class="label">中文转换</div>
+                <div class="ctl"><div class="field w160">不转换<span class="chev"></span></div></div>
+              </div>
+              <div class="row">
+                <div class="label">文字颜色</div>
+                <div class="ctl">
+                  <span class="swatch" style="background:#fff" aria-checked="true" data-color="#ffffff"></span>
+                  <span class="swatch" style="background:#FFE082" data-color="#FFE082"></span>
+                  <span class="swatch" style="background:#7BD3F7" data-color="#7BD3F7"></span>
+                  <span class="swatch" style="background:#F7A6C4" data-color="#F7A6C4"></span>
+                  <span class="swatch" style="background:#B7A6F7" data-color="#B7A6F7"></span>
+                </div>
+              </div>
+              <div class="row">
+                <div class="label">文字加对比阴影<small>深色壁纸下更清晰</small></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="false"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="b-right">
+            <p class="cap">实时预览</p>
+            <div class="preview" id="pv">
+              <div class="taskbar">
+                <span class="tb-icon"></span>
+                <div class="lyric-strip">
+                  <span class="cover" id="pv-cover"></span>
+                  <div class="lines">
+                    <div class="l1" id="pv-l1">如果有一天我变得很有钱</div>
+                    <div class="l2">If one day I become very rich</div>
+                  </div>
+                </div>
+              </div>
+              <div class="prog" id="pv-prog"><i id="pv-bar"></i></div>
+            </div>
+            <p class="note">按 1:1 比例模拟任务栏上的那一块。预览只反映排版与颜色，位置与宽度在「位置」段里单独预览。</p>
+          </div>
+        </div>
+
+        <div class="b-foot">
+          <button class="btn ghost">恢复默认</button>
+          <span class="spacer"></span>
+          <button class="btn primary">关闭</button>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="box"><h4>优点</h4><ul><li>所见即所得，调排版不再来回切桌面</li><li>分段比侧栏更省纵向空间，窗口不至于太宽</li><li>预览区可以顺手放「当前生效的引擎 / 取词来源」这类状态</li></ul></div>
+        <div class="box"><h4>代价</h4><ul><li>窗口要 960 宽，小屏笔记本上偏大</li><li>预览要和真实渲染保持一致，是一份额外的维护面</li></ul></div>
+        <div class="box"><h4>改动量</h4><p>大。除了重排控件，还要写一个预览控件（可以复用 <code>LyricsNativeRenderer</code> 的小尺寸实例，或直接用一段固定 DOM）。</p></div>
+      </div>
+    </article>
+
+    <!-- ================= C ================= -->
+    <article id="tab-c" hidden>
+      <p class="scheme-note"><b>窗口尺寸不变，只把 7 张卡片合并成 5 个折叠组。</b>默认只展开一组，说明文字全部收进 ⓘ，展开后才出现。改动最小，也最接近「简约」这两个字。</p>
+
+      <div class="win win-c">
+        <div class="win-bar"><span class="ico"></span><span class="t">LyricsBar 设置</span><span class="ctrl"><span>─</span><span>□</span><span>✕</span></span></div>
+        <div class="c-body">
+          <div class="acc" data-open="true">
+            <div class="acc-h"><h3>显示</h3><span class="meta">6 项已开启</span><span class="chev"></span></div>
+            <div class="acc-body">
+              <div class="row">
+                <div class="label">在任务栏显示歌词</div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row">
+                <div class="label">第二行<button class="info-btn">i</button></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="hint-line">下一句 / 翻译 / 音译中按优先级取一条；关闭则只显示当前句。</div>
+              <div class="row">
+                <div class="label">曲目信息块<button class="info-btn">i</button></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="hint-line">封面与歌词之间的独立一块，取不到曲目信息时整块自动收起，不占宽度。</div>
+              <div class="row" style="padding-left:14px;border-left:2px solid #EFEFF2;margin-left:-16px">
+                <div class="label">宽度</div>
+                <div class="ctl"><input type="range" min="0" max="400" value="70" style="--p:17.5%"><span class="val">70</span></div>
+              </div>
+              <div class="row">
+                <div class="label">歌曲封面</div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="row">
+                <div class="label">逐字擦亮<button class="info-btn">i</button></div>
+                <div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div>
+              </div>
+              <div class="hint-line">有逐字时间轴就逐字擦亮；没有则按整行时长平均推算，每句都有扫过去的过程。</div>
+            </div>
+          </div>
+
+          <div class="acc" data-open="false">
+            <div class="acc-h"><h3>排版与外观</h3><span class="meta">宋体 · 16 · 左对齐</span><span class="chev"></span></div>
+            <div class="acc-body" hidden>
+              <div class="row"><div class="label">字体</div><div class="ctl"><div class="field w160">宋体<span class="chev"></span></div></div></div>
+              <div class="row"><div class="label">字号</div><div class="ctl"><input type="range" min="8" max="36" value="16" style="--p:28.5%"><span class="val">16</span></div></div>
+              <div class="row"><div class="label">字距</div><div class="ctl"><input type="range" min="0" max="50" value="0" style="--p:0%"><span class="val">0%</span></div></div>
+              <div class="row"><div class="label">行距</div><div class="ctl"><input type="range" min="0" max="100" value="0" style="--p:0%"><span class="val">0%</span></div></div>
+              <div class="row"><div class="label">对齐方式</div><div class="ctl"><div class="field w160">左对齐<span class="chev"></span></div></div></div>
+              <div class="row"><div class="label">文字颜色</div><div class="ctl">
+                <span class="swatch" style="background:#fff" aria-checked="true"></span>
+                <span class="swatch" style="background:#FFE082"></span>
+                <span class="swatch" style="background:#7BD3F7"></span>
+                <span class="swatch" style="background:#F7A6C4"></span>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="acc" data-open="false">
+            <div class="acc-h"><h3>位置与宽度</h3><span class="meta">靠左 · 自动宽</span><span class="chev"></span></div>
+            <div class="acc-body" hidden>
+              <div class="row"><div class="label">停靠位置</div><div class="ctl"><div class="field w160">靠左<span class="chev"></span></div></div></div>
+              <div class="row"><div class="label">使用固定栏宽</div><div class="ctl"><span class="switch" role="switch" aria-checked="false"></span></div></div>
+              <div class="row"><div class="label">位置偏移</div><div class="ctl"><input type="range" min="0" max="200" value="5" style="--p:2.5%"><span class="val">5</span></div></div>
+            </div>
+          </div>
+
+          <div class="acc" data-open="false">
+            <div class="acc-h"><h3>歌词来源</h3><span class="meta">5 个来源 · 适中</span><span class="chev"></span></div>
+            <div class="acc-body" hidden>
+              <div class="row"><div class="label">网易云音乐</div><div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div></div>
+              <div class="row"><div class="label">QQ 音乐</div><div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div></div>
+              <div class="row"><div class="label">酷狗音乐</div><div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div></div>
+              <div class="row"><div class="label">汽水音乐</div><div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div></div>
+              <div class="row"><div class="label">LRCLIB</div><div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div></div>
+              <div class="row"><div class="label">匹配严格度</div><div class="ctl"><div class="field w160">适中<span class="chev"></span></div></div></div>
+            </div>
+          </div>
+
+          <div class="acc" data-open="false">
+            <div class="acc-h"><h3>高级</h3><span class="meta">原生渲染</span><span class="chev"></span></div>
+            <div class="acc-body" hidden>
+              <div class="row"><div class="label">歌词渲染<button class="info-btn">i</button></div><div class="ctl"><div class="field w160">原生<span class="chev"></span></div></div></div>
+              <div class="hint-line">原生由程序自绘，不起浏览器子进程，内存占用最低；网页版仅作兜底，切换后需重新停靠。</div>
+              <div class="row"><div class="label">开机自启动</div><div class="ctl"><span class="switch" role="switch" aria-checked="true"></span></div></div>
+              <div class="row"><div class="label">维护</div><div class="ctl">
+                <button class="btn">重新停靠</button>
+                <button class="btn">打开设置文件夹</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+        <div class="c-foot">
+          <button class="btn ghost">恢复默认</button>
+          <button class="btn">关闭</button>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="box"><h4>优点</h4><ul><li>改动最小，XAML 结构基本保留</li><li>默认只展开一组，首屏只有 8 行</li><li>折叠头自带摘要（宋体 · 16 · 左对齐），不展开也知道现状</li></ul></div>
+        <div class="box"><h4>代价</h4><ul><li>折叠头也是点击目标，误触会收起已展开的组</li><li>跨组对照仍需展开两次</li><li>没有解决「调完看不见」</li></ul></div>
+        <div class="box"><h4>改动量</h4><p>小。卡片换成 <code>Expander</code>（或自绘折叠头），说明文字移到 <code>ToolTip</code> + 行内展开，控件 XAML 不动。</p></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="matrix">
+    <h2 class="sec-title">怎么选</h2>
+    <table>
+      <thead>
+        <tr><th>维度</th><th>方案 A · 侧栏导航</th><th>方案 B · 分段 + 预览</th><th>方案 C · 折叠单列</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>找设置的速度</td><td><span class="pill good">快</span> 分类常驻可见</td><td><span class="pill mid">中</span> 先选段再找</td><td><span class="pill mid">中</span> 靠组名</td></tr>
+        <tr><td>调排版的可控感</td><td><span class="pill bad">低</span> 仍然盲调</td><td><span class="pill good">高</span> 实时预览</td><td><span class="pill bad">低</span> 仍然盲调</td></tr>
+        <tr><td>页面长度</td><td>每类一屏</td><td>每段一屏</td><td>默认一屏，展开后约三屏</td></tr>
+        <tr><td>窗口尺寸</td><td>840 × 600</td><td>960 × 640</td><td>560 × 720（不变）</td></tr>
+        <tr><td>实现成本</td><td><span class="pill mid">中</span></td><td><span class="pill bad">大</span></td><td><span class="pill good">小</span></td></tr>
+        <tr><td>后续扩展</td><td><span class="pill good">最好</span> 加一项即可</td><td><span class="pill mid">好</span> 段会变多</td><td><span class="pill mid">一般</span> 组会变长</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="common">
+    <h2 class="sec-title">三个方案都该改的（与选哪个无关）</h2>
+    <div class="common-list">
+      <div class="c-item">
+        <h4>说明文字从「常驻」改成「按需」</h4>
+        <p>每个选项保留一行 11.5px 的短说明，超过一行的解释收进 ⓘ。现在那些讲实现原理的段落（「网易云的逐字时间轴只覆盖一部分曲目…」）属于文档，不属于设置页。</p>
+      </div>
+      <div class="c-item">
+        <h4>复选框换成开关</h4>
+        <p>开 / 关语义用 switch，互斥选项才用圆点。现在两者外观一致，用户分不清「逐字擦亮」和「第二行优先」是不是同一类东西。</p>
+      </div>
+      <div class="c-item">
+        <h4>页脚权重归位</h4>
+        <p>「关闭」不该是主题色主按钮——它不产生任何变更。把「恢复默认」做成安静的次级文字按钮并加二次确认，关闭用普通按钮，页脚不再有主按钮。</p>
+      </div>
+      <div class="c-item">
+        <h4>依赖项跟随缩进</h4>
+        <p>「曲目信息宽度」只在开关打开时可用，「固定宽度 / 最大宽度」只在勾选后可用。用左侧 2px 竖线 + 缩进 14px 表达从属关系，关闭时整块降到 45% 不透明度。</p>
+      </div>
+      <div class="c-item">
+        <h4>滑块值可点可输入</h4>
+        <p>右侧数字改成可点击输入框，带单位（DIP / %），双击恢复默认。现在的裸数字既不能改也不显示单位。</p>
+      </div>
+      <div class="c-item">
+        <h4>加一行搜索</h4>
+        <p>30 多个设置，顶部一个 24px 高的搜索框（按 Ctrl+F 聚焦）能省掉大部分翻找。三个方案都能加，A 放在侧栏顶部，B/C 放在标题栏下方。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="verdict">
+    <h2>我的建议：先做 C，再做 B 的预览</h2>
+    <p>C 是唯一能在一天内落地、并且立刻让页面「变简单」的方案：卡片换折叠组、说明收进 ⓘ、页脚权重归位，XAML 结构不动，风险最低。</p>
+    <p>但真正让人反复打开设置页的原因是<b>调完看不见</b>——所以第二步应该是给 C 加一个右侧预览条（尺寸不用 960，600 宽也放得下 260px 的预览），而不是先做 A 的导航。</p>
+    <p>A 的侧栏适合设置项继续变多之后再做：现在 30 项、6 类，折叠组已经够用；等超过 50 项再上导航。</p>
+  </section>
+
+</div>
+
+<script>
+  // 方案切换
+  const tabs = document.querySelectorAll('.tabs [role=tab]');
+  tabs.forEach(btn => btn.addEventListener('click', () => {
+    tabs.forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    document.querySelectorAll('article').forEach(a => a.hidden = (a.id !== 'tab-' + btn.dataset.tab));
+    window.scrollTo({ top: document.querySelector('.tabs').offsetTop - 24, behavior: 'smooth' });
+  }));
+
+  // 开关
+  document.querySelectorAll('.switch').forEach(sw => sw.addEventListener('click', () => {
+    sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  }));
+
+  // 单选圈（加粗 / 斜体 / 色块）
+  document.querySelectorAll('.radio').forEach(r => r.addEventListener('click', () => {
+    r.setAttribute('aria-checked', r.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    applyPreview();
+  }));
+  document.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => {
+    if (!s.dataset.color) return;
+    s.parentElement.querySelectorAll('.swatch').forEach(x => x.setAttribute('aria-checked', 'false'));
+    s.setAttribute('aria-checked', 'true');
+    document.documentElement.style.setProperty('--pv-color', s.dataset.color);
+  }));
+
+  // 滑块填充
+  document.querySelectorAll('input[type=range]').forEach(r => {
+    const paint = () => {
+      const p = (r.value - r.min) / (r.max - r.min) * 100;
+      r.style.setProperty('--p', p + '%');
+    };
+    r.addEventListener('input', paint); paint();
+  });
+
+  // 方案 B 预览联动
+  const sizeEl = document.getElementById('pv-size');
+  const trackEl = document.getElementById('pv-track');
+  function applyPreview(){
+    const pv = document.getElementById('pv');
+    if (!pv) return;
+    const size = +sizeEl.value;
+    pv.style.setProperty('--pv-size', size + 'px');
+    document.getElementById('pv-size-v').textContent = size;
+    const track = +trackEl.value;
+    pv.style.setProperty('--pv-track', (track / 100).toFixed(2) + 'em');
+    document.getElementById('pv-track-v').textContent = track + '%';
+    const bold = document.querySelector('[data-bold]').getAttribute('aria-checked') === 'true';
+    const italic = document.querySelector('[data-italic]').getAttribute('aria-checked') === 'true';
+    pv.style.setProperty('--pv-weight', bold ? '700' : '400');
+    pv.style.setProperty('--pv-italic', italic ? 'italic' : 'normal');
+  }
+  if (sizeEl) { sizeEl.addEventListener('input', applyPreview); trackEl.addEventListener('input', applyPreview); }
+
+  // 方案 C 折叠
+  document.querySelectorAll('.acc').forEach(acc => {
+    const head = acc.querySelector('.acc-h');
+    const body = acc.querySelector('.acc-body');
+    const open = acc.dataset.open === 'true';
+    head.addEventListener('click', () => {
+      const nowOpen = acc.dataset.open !== 'true';
+      acc.dataset.open = String(nowOpen);
+      body.hidden = !nowOpen;
+    });
+    body.hidden = !open;
+  });
+
+  // ⓘ 行内展开
+  document.querySelectorAll('.info-btn').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const hint = btn.closest('.row').nextElementSibling;
+    if (hint && hint.classList.contains('hint-line')) hint.classList.toggle('show');
+  }));
+</script>
+</body>
+</html>
