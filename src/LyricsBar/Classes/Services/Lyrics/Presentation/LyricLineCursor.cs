@@ -73,7 +73,9 @@ public sealed class LyricLineCursor
     {
         ArgumentNullException.ThrowIfNull(lines);
 
-        if (_lineCount != lines.Count || !string.Equals(trackId, _trackId, StringComparison.Ordinal))
+        // A replacement timeline can have the same line count but different timestamps.
+        if (_lineCount != lines.Count || !string.Equals(trackId, _trackId, StringComparison.Ordinal) ||
+            (_index >= 0 && lines[_index].Start != _lineStart))
         {
             Reset();
             _trackId = trackId;

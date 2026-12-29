@@ -1,5 +1,4 @@
 using System.IO;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Windows.Storage.Streams;
 
@@ -64,12 +63,18 @@ internal static class CoverArtLoader
     /// </summary>
     private static async Task<byte[]> ReadAllBytesAsync(IRandomAccessStream stream)
     {
-        var size = (uint)stream.Size;
+        var length = stream.Size;
+        // Bound both the WinRT read buffer and the managed copy before narrowing.
+        if (length > 16UL * 1024 * 1024)
+            return [];
+
+        var size = (uint)length;
         if (size == 0)
             return [];
 
         using var reader = new DataReader(stream.GetInputStreamAt(0));
-        await reader.LoadAsync(size);
+        if (await reader.LoadAsync(size) != size)
+            return [];
 
         var bytes = new byte[size];
         reader.ReadBytes(bytes);
@@ -83,28 +88,34 @@ internal static class CoverArtLoader
     /// </summary>
     private static string EncodeJpegDataUri(byte[] bytes, int maxEdgePixels)
     {
+        using var input = new MemoryStream(bytes, writable: false);
         var decoded = new BitmapImage();
         decoded.BeginInit();
         decoded.CacheOption = BitmapCacheOption.OnLoad;
         decoded.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-        decoded.StreamSource = new MemoryStream(bytes);
+        if (maxEdgePixels > 0)
+        {
+            // Read dimensions lazily so JPEG codecs can downsample during decode.
+            using var header = new MemoryStream(bytes, writable: false);
+            var frame = BitmapFrame.Create(header, BitmapCreateOptions.DelayCreation |
+                BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None);
+            if (Math.Max(frame.PixelWidth, frame.PixelHeight) > maxEdgePixels)
+            {
+                if (frame.PixelWidth >= frame.PixelHeight)
+                    decoded.DecodePixelWidth = maxEdgePixels;
+                else
+                    decoded.DecodePixelHeight = maxEdgePixels;
+            }
+        }
+        decoded.StreamSource = input;
         decoded.EndInit();
         decoded.Freeze();
 
-        BitmapSource source = decoded;
-        if (maxEdgePixels > 0 && decoded.PixelWidth > maxEdgePixels)
-        {
-            var scale = maxEdgePixels / (double)decoded.PixelWidth;
-            var scaled = new TransformedBitmap(decoded, new ScaleTransform(scale, scale));
-            scaled.Freeze();
-            source = scaled;
-        }
-
         var encoder = new JpegBitmapEncoder { QualityLevel = JpegQuality };
-        encoder.Frames.Add(BitmapFrame.Create(source));
+        encoder.Frames.Add(BitmapFrame.Create(decoded));
         using var output = new MemoryStream();
         encoder.Save(output);
 
-        return "data:image/jpeg;base64," + Convert.ToBase64String(output.ToArray());
+        return "data:image/jpeg;base64," + Convert.ToBase64String(output.GetBuffer(), 0, checked((int)output.Length));
     }
 }

@@ -110,6 +110,12 @@ Check(
     $"得到 行号={newTrack.Index}，擦亮位置={newTrack.ScanSeconds:0.0}");
 
 // 9) 同一首歌重新取到歌词（行数变了）也要重置，否则下标会错位到别的句子。
+var retimed = new LyricLineCursor();
+retimed.Resolve("A", lines, 10.5);
+var shifted = new List<LyricLine>(lines) { [2] = Line(11, 15, "第三行") };
+var corrected = retimed.Resolve("A", shifted, 10.5);
+Check("同曲相同行数，时间轴更新后立即重新选行", corrected.Index == 1, $"index={corrected.Index}");
+
 var refetched = new LyricLineCursor();
 refetched.Resolve("A", lines, 16.5);
 var shorter = new List<LyricLine> { Line(0, 5, "新第一行"), Line(5, 18, "新第二行") };
