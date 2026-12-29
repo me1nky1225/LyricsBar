@@ -1,0 +1,128 @@
+# LyricsBar - GitHub upload manifest (repository files)
+# release version: 1.6.3 | repository files generated: 2026-10-17 | source root: LyricsBar
+# columns: path,bytes,modified,sha256,note
+.gitattributes,224,2026-10-15 20:18,1f9623e178fe3a04a79facf233226efc303794d4d144e1853cd0bec2b81b9fba,line-ending normalisation (store LF)
+.gitignore,739,2026-10-15 22:02,740be10a71f10ace47fe8af9466f915d5798dd7ba9e2fce15794e82884a92db4,excludes dist/ releases/ .preview/ bin/ obj/ *.log
+CHANGELOG.md,44405,2026-10-17 17:17,7eb2a4aaea08f64393625c547cc4d1d5ac0e7b6e33bc5dcacb9908d457678b6e,version history
+docs/_mdcheck.js,2267,2026-10-15 21:09,5c0a55ee56811f7070c659fbd2142fd6fcc7e619b4e3a26073c59e657cbe3be1,maintainer tool: markdown lint used on these docs
+docs/assets/bar-default.png,10133,2026-10-16 16:40,79c1ae6d711794709200bd5c18436704bfb2e21d4e24fcd5f90018ea82f1c59c,README screenshot: default bar (cover + track info + two lyric lines)
+docs/assets/bar-hover-info.png,11477,2026-10-16 16:40,feebeee8ad82f1cc43699b818af350dab01dfb28a9a8ca485f197033ff66b9f6,README screenshot: pointer over cover / track info, only that part blurred
+docs/assets/bar-hover-lyrics.png,8349,2026-10-16 16:40,bb9a934e369a567342459a365707280d10377f6f8a94690031dbc88dfac2e5b1,README screenshot: pointer over the lyrics part, only that part blurred
+docs/settings-preview.png,88246,2026-10-15 14:42,ff34f45cbc0a7d516c93c9c027928d3f700c25caead454618e238a0602d4ad5c,settings window screenshot, referenced by README.md
+LICENSE,1065,2026-10-14 20:49,5597ee0ea2fb4e6e739e596222ead49076ba093f60a944737e0a89a07a527238,MIT
+README.md,31148,2026-10-17 17:17,3e71facefe0427917c0b8bb770af4155fd12de1e6135155684318a8242c09022,Chinese README (the only README in this archive)
+src/LyricsBar/app.manifest,1408,2026-10-14 20:32,a04c4760834fb5e050137b29e3adf7a713a6230ffa73c462305910ba013414f5,
+src/LyricsBar/App.xaml,727,2026-10-14 20:38,d80b00d24cdced7f596a2f1fb8bb95e2434f41b3fd3b0e25ebea2ac262943987,
+src/LyricsBar/App.xaml.cs,9416,2026-10-15 18:35,c0f08be84545bce94896eb14d23dee0d04d90c4857f7df66bdb0b643dcb52db9,
+src/LyricsBar/Classes/Abstractions/ILyricsProvider.cs,876,2026-10-14 20:29,f01bb176d203d6ff6cb02fb67a6f28f0ab5fb1a34065432999dd56f7ce276fb1,
+src/LyricsBar/Classes/Interop/NativeMethods.cs,7861,2026-10-17 16:47,1816ab132b4a9240b9185bae16ef83f11659c94c0091061750709ad5652251a7,
+src/LyricsBar/Classes/Interop/ProcessMemory.cs,9430,2026-10-15 17:11,4217b5869b5c853bfe736cd94199e1576cf68f8706f85b385e5c314b85a8ec72,
+src/LyricsBar/Classes/Models/LyricDocument.cs,4622,2026-10-14 20:29,f2206d2a493320e9ebc17093b6a942c14e13523f4ea766251d9933ad839b6dc6,
+src/LyricsBar/Classes/Models/LyricsRequest.cs,1393,2026-10-14 20:29,4abcd3b3472f38d053d3ee7fc1ed285c2cb8f199701214c41fa09ce2ccaa60a0,
+src/LyricsBar/Classes/Models/LyricsResult.cs,2227,2026-10-14 20:29,90c42de2b34c32a7850cd23b91518892863115e642d52e1937a76a689d609690,
+src/LyricsBar/Classes/Models/MediaSnapshot.cs,4471,2026-10-15 11:31,63b95140325ce55c22492f999aa7b55db671dd09b457ff42b9e20c8b658154c9,
+src/LyricsBar/Classes/Services/AppIcon.cs,4788,2026-10-15 11:46,e17a8f983ea8cf715996981f2400152c385c7247cbd49ddf333f0f6059714479,
+src/LyricsBar/Classes/Services/AppLogService.cs,3407,2026-10-14 20:33,dac4d3a6298ed3d1412dcd95147438b60cc2b0e95ed7e8c8db9cfd2456f67ebb,
+src/LyricsBar/Classes/Services/CoverArtLoader.cs,5433,2026-10-14 21:27,65188147ff604f8dd86ba159b948011e10455296988c7d40cf3da422c8f09b28,
+src/LyricsBar/Classes/Services/LocalClockStandInGuard.cs,4991,2026-10-16 13:48,d61d694abafed90a413ef79a282c196cc82d318ba7f678ceff03b11ccbe377a3,
+src/LyricsBar/Classes/Services/Lyrics/Cache/LyricsCacheBudgetPolicy.cs,4920,2026-10-14 20:29,85c221eca09fcfcc94184c5cae68336898db483a224754a474ef2e50d808906e,
+src/LyricsBar/Classes/Services/Lyrics/Cache/LyricsCacheInvalidationPolicy.cs,2498,2026-10-15 19:07,cc6595df2daaa149a9fd2e0a098cbd62702474a7deef792e6b98d12873d61a4a,
+src/LyricsBar/Classes/Services/Lyrics/Cache/LyricsCacheRetentionPolicy.cs,481,2026-10-14 20:29,30ca7f22463ffc59482d71df45bf4d5348b783dc27fa754dcaf8d661f3bcac09,
+src/LyricsBar/Classes/Services/Lyrics/ILyricsRenderer.cs,5381,2026-10-17 16:20,64957211da00da675924f81825f39d320eed31f4adf29be3953a435e580695c2,
+src/LyricsBar/Classes/Services/Lyrics/LyricsMatchStrictnessPolicy.cs,3227,2026-10-15 19:05,c1567a5200dbcc332ea9865334e8523cdabb73525f015034780a1e205e4ce595,
+src/LyricsBar/Classes/Services/Lyrics/LyricsMediaEligibilityPolicy.cs,1598,2026-10-14 20:29,5a7bf5cd806cbea3947d81554fba198ff49082399a6308438731171e064d19fc,
+src/LyricsBar/Classes/Services/Lyrics/LyricsPresentationRefreshPolicy.cs,4806,2026-10-14 20:29,88052aef66fe4367e721e4550db3e4a9b8cc963ebf0e9f0e5a69da83f6843116,
+src/LyricsBar/Classes/Services/Lyrics/LyricsProviderFactory.cs,1926,2026-10-14 20:29,42a0167de00fd0f812f5e19379c60439f7e1ee21b4753dca22bbafba25f41781,
+src/LyricsBar/Classes/Services/Lyrics/LyricsRetrievalPolicy.cs,5789,2026-10-15 19:06,1ef8ed3af2f726c4700b1a3db01e2ee69563097f09334ab0dd16b9c1b2346838,
+src/LyricsBar/Classes/Services/Lyrics/LyricsService.cs,7454,2026-10-15 19:06,7fe695570fab2f406cea5e255eee66e48a15a1ede08b41183bcf067058c903df,
+src/LyricsBar/Classes/Services/Lyrics/LyricsSourceCatalog.cs,3549,2026-10-14 20:29,2772a557eeef7ec4b82eea1df7ab0157efe4c90ed98688e734252a9dd4914ee7,
+src/LyricsBar/Classes/Services/Lyrics/LyricsSourcePolicy.cs,2816,2026-10-14 20:29,4030b4eee677ef211b5b8c2a191d7db8eda5ac1f1df7ceb5e904230c4e74550e,
+src/LyricsBar/Classes/Services/Lyrics/Parsing/LyricsFormatDetector.cs,13713,2026-10-14 20:29,22c61f6c4a5be0a608973bf9a966f9870b0be8fd075c55a6f270d68978166add,
+src/LyricsBar/Classes/Services/Lyrics/Parsing/LyricsTextParser.cs,14455,2026-10-14 20:29,52dc59a8331dbd1f6ea6a619e9bcc4cd56993d9f1d5d956a7efde7e6e8b3992c,
+src/LyricsBar/Classes/Services/Lyrics/Parsing/LyricTimingPolicy.cs,6562,2026-10-14 20:29,ca76963b4eb50248ccb66f03ee0102e1968312bd70dea1f3cc5dbdcad4b429d7,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricHighlightPolicy.cs,7790,2026-10-16 16:05,8fa1b8f432ed8fd429745551ece547f861dd4b63ff7bf2bdd1de4b91250198e0,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricInfoLinePolicy.cs,2610,2026-10-14 20:29,152d20e7011b25a385d89069b4c048edc516afaa0045dbf5872fa3843e0c5fe0,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricLineCursor.cs,6034,2026-10-16 14:42,d32929b62e0f796bb95a51fb290554b43bd865348b42151b47139b39730c034b,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricLineIndexPolicy.cs,1464,2026-10-14 20:29,d3341162ac8ace0ecf6d176f55b0e2e3e81596545be6dd86d1650a3153c66735,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricPlaceholderPolicy.cs,5686,2026-10-15 21:53,046c64a1b5e61a22215a30cfbc2ffb76034aa27561183e8875fc4f469c37df50,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsChineseConversionCache.cs,2732,2026-10-14 20:29,3555f5892651627698a9db4cca55fbaa8e2fe658593e76b0c0ddced293a26d7d,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsChineseConverter.cs,5402,2026-10-14 20:29,6ef76e1c83cd157be0ca62127198ae151bcd34dca06ac68cc1619307ef7e383f,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsDurationPolicy.cs,3094,2026-10-15 15:44,42e73936f0324b56d028c2c3cd4adb95d260628c970d7a787ea0c14c0153b1ed,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsHoverRegionPolicy.cs,4439,2026-10-16 16:33,d8f93bdddebec57038a6865556e310510a08341802e791ed1ec3525222607c80,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsNativeRenderer.cs,85502,2026-10-17 16:21,02d929c37ca6149862f45e08215204b6b469644e13a165b9496dd08376e9b46e,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsPresentationProjector.cs,18551,2026-10-16 14:41,3d0cfc2ae11b06d4e1a8ad276074a6862983a21b6c904df45c06917504a3d928,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsSecondaryLinePolicy.cs,6171,2026-10-15 15:11,3449561a19d498f132b433a457fe396841b6985de88b0c6452c9c8e48c69d06d,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsTrackInfoWidthPolicy.cs,1745,2026-10-16 16:32,e16e1fc13a1aecde7b8c24573394ab98f8175a8880316b08d36fdfad4589235b,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsWebViewLifetimePolicy.cs,2292,2026-10-14 20:29,6c41a9215b9c6d80c9389d5a603fb7d678c466df5cda3f08c31115c9569cc643,
+src/LyricsBar/Classes/Services/Lyrics/Presentation/LyricsWebViewRenderer.cs,25728,2026-10-17 16:21,3b6ba5043b0c5ce65cf17d0e03f616aa2e1e6a47c98ac570f47fb817fd295907,
+src/LyricsBar/Classes/Services/Lyrics/Providers/KugouLyricsProvider.cs,4797,2026-10-14 20:29,7752ce0f031437f98a64d685bab95927a17c7a4e325ac10f7334d196cea90150,
+src/LyricsBar/Classes/Services/Lyrics/Providers/LrclibLyricsProvider.cs,2771,2026-10-14 20:29,9909457f9d62626da723bdee4bfc24a22f88e147ef8d85466ceaefd09b500e82,
+src/LyricsBar/Classes/Services/Lyrics/Providers/LyricsArtistPolicy.cs,1951,2026-10-14 20:29,05e0515f9e26d11445b593c5fad2b26f5d59929090a420ada80bbe65d5eafbd3,
+src/LyricsBar/Classes/Services/Lyrics/Providers/LyricsMetadataScore.cs,4750,2026-10-14 20:29,2f4dd5e037e585e689ca8aef6caa08ea7ef55ffcf783514ccf7af5a8ea22ee16,
+src/LyricsBar/Classes/Services/Lyrics/Providers/LyricsSearch.cs,3156,2026-10-15 19:06,af21224f8f67044f5d1f0464e11ba5f437cb64300409249b3b94cc0c9af09e59,
+src/LyricsBar/Classes/Services/Lyrics/Providers/LyricsSearchQueryPolicy.cs,2205,2026-10-14 20:29,2d51dc6f289dd2adaa19b8f4fe7c21ad1563e5e6302536633af98fac06efc94a,
+src/LyricsBar/Classes/Services/Lyrics/Providers/NetEaseLyricFetcher.cs,4163,2026-10-14 20:29,e8db8f2cdbda03dd917bcb5194f9a937d2de1ad7a3b52adf7ba91d41936dd3b5,
+src/LyricsBar/Classes/Services/Lyrics/Providers/NetEaseLyricMerge.cs,6181,2026-10-14 20:29,06ab1d4a46779a490a2e655a37d115b6731ba55c540c3b2bea9ff297145b09e4,
+src/LyricsBar/Classes/Services/Lyrics/Providers/NetEaseLyricsProvider.cs,2014,2026-10-15 22:32,564c3fb8d4aeaf607f3aa8f52f98da580d5731828a455381ec0cf78e5e55482a,
+src/LyricsBar/Classes/Services/Lyrics/Providers/NetEaseSearchLyricsProvider.cs,1704,2026-10-14 20:29,b8d196dabbc555db63254b6a406c217735d4f3922897bff812fd73dbb4023e65,
+src/LyricsBar/Classes/Services/Lyrics/Providers/QQMusicLyricsProvider.cs,3930,2026-10-15 19:06,5884cf9ba5a429422730db7686bfd7fdf8f0047b29bb2dd27a4e30d0f1a8518e,
+src/LyricsBar/Classes/Services/Lyrics/Providers/SodaMusicLyricsProvider.cs,3057,2026-10-14 20:29,967108fbd14c4ec5761deba1ebd467e947c265ffaddd6d52becc35ca3d1208ad,
+src/LyricsBar/Classes/Services/Lyrics/WebView2GraphicsFaultPolicy.cs,2296,2026-10-14 20:29,0a1b9f6e55fd75cc6a5b568e06c7127ea039914fd4f826a50b76dfdf92f96e5a,
+src/LyricsBar/Classes/Services/LyricsCoordinator.cs,17466,2026-10-15 22:32,7e644f20ccc896bfcd2feef4baa0e09f9f00d9b0da4dce18be9ea82ba1ab80b5,
+src/LyricsBar/Classes/Services/MediaSourceNameFormatter.cs,3693,2026-10-15 16:57,a3b1c09532eb1c863509fb9d1ca170193b90463cde91f7f6e4e6a64b60d96b6d,
+src/LyricsBar/Classes/Services/MediaTransportService.cs,6527,2026-10-15 11:31,5e81ab14d51c9fa8d56d104673480dda19ecb432f68d259a8a7bc33f51761f2d,
+src/LyricsBar/Classes/Services/MemoryChannelWatchdog.cs,7902,2026-10-16 13:50,59dea4a41b438b1ca8f75c4c120ea63a3d33dee21b1193443c3c7754f67b4ec3,
+src/LyricsBar/Classes/Services/MemoryLockSanityPolicy.cs,9991,2026-10-16 14:07,f14d1ce67a19f11df1ca8fae0734411e5d7b330ccdba958c93d98afee181282c,
+src/LyricsBar/Classes/Services/NeteasePositionService.cs,44534,2026-10-17 17:09,250a3c4c39ffdc65fea2390e51e266f2ccc63a6736b4193a144af2b28045d1d7,
+src/LyricsBar/Classes/Services/NeteaseQueueService.cs,17751,2026-10-15 22:31,20d31fe814b41853629af387ab8c6d934cc07381cf363394eab5fc5bbb69be97,
+src/LyricsBar/Classes/Services/NeteaseSignatureChannel.cs,36303,2026-10-16 17:01,cf36fa5060628cbc58cb7ce7fbbfcd1423744adbd4dcab8f70faef8ceb02122e,
+src/LyricsBar/Classes/Services/PlayerActivationService.cs,35278,2026-10-17 17:14,d8e4c3bba8fb28abb9830ee4f4bd65b6ec6f52344e1e0405bdd0efb1bd83d0a0,
+src/LyricsBar/Classes/Services/PositionArbitrationPolicy.cs,14451,2026-10-16 13:29,48312255e48fa8b58da86ff261ea20adf16dc2707d9c72d0992021ea81f814e4,
+src/LyricsBar/Classes/Services/SmtcMediaReader.cs,56834,2026-10-16 14:31,d3fff518cf455d6151664e79cbb8a09dbae5beb1284320487b330fdfa694bcb2,
+src/LyricsBar/Classes/Services/TaskbarDockService.cs,11011,2026-10-17 17:04,9fde172be7c4bd8d46daf435da3a2f7413ed21af61f5b896e1fc5e730de2d9c8,
+src/LyricsBar/Classes/Services/TaskbarExperiencePolicy.cs,2624,2026-10-14 21:01,7b12a11e5b2d02ce0d5dce3496e7c9d7317a2bed2864778e0bea26a93fb06bc5,
+src/LyricsBar/Classes/Services/TrayIconService.cs,9718,2026-10-15 11:50,04cf29ac47a9e735991f7d4ceffcc7144b3a7e5d3625cc05c86a3742abee87c5,
+src/LyricsBar/Classes/Services/WorkingSetTrimmer.cs,4642,2026-10-15 14:29,465c7a768c5c2b030b6117698cf476289e0f4ff6d49070dca34085392cea1308,
+src/LyricsBar/Classes/Settings/AppSettings.cs,30179,2026-10-17 16:20,3c8594aa287b81fb4f646c2dd99955f6458330d12f77fa92876bdc6b629f120c,
+src/LyricsBar/Classes/Settings/LyricsFontCatalog.cs,2060,2026-10-16 16:32,506d5816428a813d47ea23b8f4ebcadb2b1026d91f5a7389a35a4ccf2d4da074,
+src/LyricsBar/Classes/Settings/LyricsSettings.cs,12411,2026-10-14 20:29,010a3a66be684ee1566dca692232b89fd8d20e058e4d12cd0f42009af22d5d3d,
+src/LyricsBar/Classes/Settings/LyricsSourceSettings.cs,2778,2026-10-14 20:31,59e1db180a683cd021e7755dda2c2737bf120dc5146919750f3a537436a1805c,
+src/LyricsBar/Classes/Settings/LyricsTextColorPalette.cs,1738,2026-10-16 16:33,6f118562a31fcb5a191befd6ed2ce4b77bdbd41c61b1ae5a17772fa583a1edbe,
+src/LyricsBar/Classes/Settings/SettingsManager.cs,6662,2026-10-14 21:41,2f5d6fcbb63082e981984224cc04149c664c5d49d607fc2a61120c652d38c160,
+src/LyricsBar/Classes/Utils/Log.cs,1124,2026-10-14 20:31,7f77cd7274fcb8f4a7fd8293ad5989a4bfa6000daeb781ab805a17b01abf1b29,
+src/LyricsBar/Classes/Utils/LruCache.cs,9487,2026-10-14 20:29,b20495d1a5dbf31be6d5a9c1854c9c402662245c371f37e0514281f0abac9677,
+src/LyricsBar/Diagnostics.cs,18177,2026-10-16 14:32,c3ff30f01a90844565595bc5f0b34c98f314ab373bfbda90a2e627c0e7d9aaf6,
+src/LyricsBar/LyricsBar.csproj,7644,2026-10-17 17:07,b971f86247a76d0c506776b44347f3a0c9522a1b39bcd5844c9f868baaed9910,
+src/LyricsBar/LyricsBar.ico,96537,2026-10-15 11:46,d523799f81360d1ba42748f3efaf8a94b9cc72a0f9d0ce9109c0d13cee37b95e,
+src/LyricsBar/RenderPreview.cs,11261,2026-10-16 16:37,0164ebbeb3e3e3eb3fcf85b46ec462495a5c8ae4a95003c6d21b692f14573d0c,
+src/LyricsBar/Resources/Translations.cs,1618,2026-10-14 20:31,1f1635fada78b8b2685b29b67d7543456cc14c62b6d9a6c23acc70866d020564,
+src/LyricsBar/Views/SettingsWindow.xaml,56776,2026-10-17 17:04,f5ca9d425bc648c2f4fd4eaff31cf0e4029a14a08c28a23b8805ce6f491a3800,
+src/LyricsBar/Views/SettingsWindow.xaml.cs,35441,2026-10-17 16:21,1fd5673050ee20e489bf75dc4c5bae9fb0456ef76089804b179a177cdf43d0aa,
+src/LyricsBar/Views/TaskbarLyricsWindow.xaml,16626,2026-10-17 17:04,62ebd1bcf0d7511e02351c8adc1212b02b46647534617df049384d207d1e19fd,
+src/LyricsBar/Views/TaskbarLyricsWindow.xaml.cs,106974,2026-10-17 17:04,3766370a1158d587b21da557e7010deedb7acff71d8d3f31814f42b7ab978680,
+src/LyricsBar/Web/Lyrics/app.js,88806,2026-10-17 16:20,389d034ccaad97a1451d1e6ad3512049b729bb3c717c6501352fa635780e2674,
+src/LyricsBar/Web/Lyrics/index.html,4989,2026-10-15 21:02,045c713d597a431c92e06cf23369794935f3ac41d1d4f9c56932cf07059a27db,
+src/LyricsBar/Web/Lyrics/presentation.js,15941,2026-10-15 21:01,188a29d997c3ad7303689eea4b15c30d97b780d0b60fb07b5fa5c0dd64624da4,
+src/LyricsBar/Web/Lyrics/spacing.js,4049,2026-10-14 20:28,97559f860fd2f0e12c791e253deaaa57d8ff6e85b2584f4a7c06f2a79a2161e2,
+src/LyricsBar/Web/Lyrics/state.js,538,2026-10-14 20:28,4f47692dc034d61cafa3e3b1349635146898859a760cd021e2b06cdacf1f6e25,
+src/LyricsBar/Web/Lyrics/style.css,28113,2026-10-17 16:20,e7839b7369ac6373785fedd43a9efe649a2ee79fdc6443dfb1527072497fcc00,
+THIRD-PARTY-NOTICES.md,2218,2026-10-15 18:04,b548a8d49e595cada120dfaa7d3f4d9eaf8f161924110dc39a748aafc067b460,dependency and source-lineage notices
+tools/HoverRegionProbe/HoverRegionProbe.csproj,576,2026-10-16 16:39,666acd7aff21b3ac7bb7e57de82c5804bfc2d909f37b5a042043370bb0784208,hover-region split, track-info width and font/colour catalogue probe (38 assertions)
+tools/HoverRegionProbe/Program.cs,9077,2026-10-16 16:39,9c53e5aee58c50eecec966297c69912c68b5b9ab73cdfa04f0a96ecbd1440d5a,hover-region split, track-info width and font/colour catalogue probe (38 assertions)
+tools/LineCursorProbe/LineCursorProbe.csproj,574,2026-10-16 14:42,a66c29ef5ac8e0f9201a447585d75e2b05fde4d590eace85515cafa8a69cba7d,line-selection hysteresis + synthetic line-level wipe probe (20 assertions)
+tools/LineCursorProbe/Program.cs,11479,2026-10-16 16:06,cf8879e72298ddf2eb92960d793cd35293203e0f1aad53afd1b8ac5f9f83278b,line-selection hysteresis + synthetic line-level wipe probe (20 assertions)
+tools/MatchProbe/MatchProbe.csproj,564,2026-10-15 22:29,a7b9676a2a8fd1abd9d6b4e64be18199144df882fff605b0b5eeb0728ecefd31,NetEase queue namesake / artist verification probe
+tools/MatchProbe/Program.cs,10415,2026-10-15 22:30,2538fe1be1b7471bf5f863330e966a91f85d7ae5c599f91c448e1e3068aa8901,NetEase queue namesake / artist verification probe
+tools/PlayerActivationProbe/PlayerActivationProbe.csproj,586,2026-10-17 16:25,7ce30aaa34008205c748d9a17023486ff2b73fbfa849de5dd84534e805b48bde,
+tools/PlayerActivationProbe/Program.cs,6872,2026-10-17 17:14,0fb3da0cc81d65f20ce86e9737098aa3c800dc2373a5a59082577bed7ab0920d,
+tools/PositionGuardProbe/PositionGuardProbe.csproj,1347,2026-10-16 13:49,13232e7e4f19b3088ab7674023de6e5c8ead8c31139d0236bbe5ccf0f008dd3c,local-clock guard / stuck-position watchdog policy probe (27 assertions)
+tools/PositionGuardProbe/Program.cs,20550,2026-10-17 17:09,7569d7a16dc8f2f31d313ce3fe9a4dc48b8aad6b970d171ff57b1ae9834e7c9c,local-clock guard / stuck-position watchdog policy probe (27 assertions)
+tools/PositionProbe/PositionProbe.csproj,1120,2026-10-16 13:31,d1981637a99efe6a8e2921551741460c82dd789cdcbd1507aa9e24e3fb7b9301,playback-position arbitration probe (collapse / seek / track change)
+tools/PositionProbe/Program.cs,9560,2026-10-16 13:31,9555e7de253ca1fbf021b552ac7d93f6eb694ea3b4fc57c01beb3b802c82298b,playback-position arbitration probe (collapse / seek / track change)
+tools/PureMusicProbe/Program.cs,7481,2026-10-15 21:55,118782bbb11e11487434bfc21cebc0a1ed54d2078d32818fd28e4fc0073b0b3f,pure-music / no-lyrics presentation probe
+tools/PureMusicProbe/PureMusicProbe.csproj,572,2026-10-15 21:51,bfc15eb8ad7801468a57202b37ab83a8e6dc50100263be66aca62feb85521520,pure-music / no-lyrics presentation probe
+tools/regen-upload-manifest.ps1,6308,2026-10-17 17:16,27147188c81e4a7c56a1556686a4df8dd7741de4b4014cd2c3af2036949c4e27,regenerates this manifest
+tools/SettingsRoundTrip/Program.cs,15470,2026-10-17 16:26,aaa0b89ff3919915c8027f5fd25afe9d9dd2decd9c5499d80b7138c5c7885da9,real SettingsWindow read/write round-trip harness
+tools/SettingsRoundTrip/SettingsRoundTrip.csproj,738,2026-10-15 19:24,3e2211bf2f150373a995dd54dc8e15e69f4b858ce6dc6cd2c4dc20d84aac7048,real SettingsWindow read/write round-trip harness
+tools/SignatureProbe/Program.cs,28897,2026-10-17 17:09,001626ba627fec5150a1219c3a4f79024b0f9f8832e6c1e56c35fb028245d9b0,NetEase signature channel probe: live attach, song id, streaming scan self-test
+tools/SignatureProbe/SignatureProbe.csproj,1191,2026-10-16 14:24,3e30a1ec3c1d030cb0f60007b758f4c8aee37b4320e80ec09c234a4f6a222c50,NetEase signature channel probe: live attach, song id, streaming scan self-test
