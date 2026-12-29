@@ -160,6 +160,22 @@ public enum SettingsResetScope
 }
 
 /// <summary>
+/// 设置窗口的界面主题：跟随系统、浅色或深色。
+/// Theme of the settings window: follow Windows, light, or dark.
+/// </summary>
+public enum SettingsThemeMode
+{
+    /// <summary>跟随 Windows 应用主题。/ Follow the Windows app theme.</summary>
+    System = 0,
+
+    /// <summary>始终浅色。/ Always light.</summary>
+    Light = 1,
+
+    /// <summary>始终深色。/ Always dark.</summary>
+    Dark = 2
+}
+
+/// <summary>
 /// 精简版的全部用户设置。只保留"任务栏歌词"需要的字段，其余功能（音频控制、外观、更新、频谱等）一律没有对应设置。
 /// The complete user settings of the trimmed build. Only the fields the taskbar-lyrics feature needs survive; everything else
 /// (audio control, appearance, updates, spectrum, and so on) has no setting at all.
@@ -295,6 +311,7 @@ public sealed class AppSettings
     /// The lyric frame-rate level (see <see cref="LyricsFrameRate"/>). The host uses it for the frame timer's interval and the
     /// native renderer for its repaint gate.
     /// </summary>
+    /// <summary>帧率档位设置后不需清空取词缓存。/ Changing the frame rate does not need the lyric cache cleared.</summary>
     public LyricsFrameRate LyricsFrameRate { get; set; } = LyricsFrameRate.Standard;
 
     /// <summary>
@@ -434,6 +451,9 @@ public sealed class AppSettings
     /// </summary>
     public bool LyricsTrackInfoTextShadowEnabled { get; set; }
 
+    /// <summary>设置窗口的主题模式；默认跟随系统。/ Settings window theme mode; defaults to following the system.</summary>
+    public SettingsThemeMode SettingsTheme { get; set; } = SettingsThemeMode.System;
+
     /// <summary>
     /// 归一化：把越界或不合理的取值收敛回合法区间，保证渲染层拿到的一定是可用值。
     /// Normalizes out-of-range or nonsensical values so the rendering layer always receives usable ones.
@@ -452,6 +472,7 @@ public sealed class AppSettings
         if (!Enum.IsDefined(LyricsMatchStrictness)) LyricsMatchStrictness = LyricsMatchStrictness.Balanced;
         if (!Enum.IsDefined(LyricsRendererEngine)) LyricsRendererEngine = LyricsRendererEngine.Native;
         if (!Enum.IsDefined(LyricsFrameRate)) LyricsFrameRate = LyricsFrameRate.Standard;
+        if (!Enum.IsDefined(SettingsTheme)) SettingsTheme = SettingsThemeMode.System;
         LyricsFontSize = double.IsFinite(LyricsFontSize) ? Math.Clamp(LyricsFontSize, 8, 48) : 14;
         LyricsTrackInfoWidthDip = LyricsTrackInfoWidthPolicy.NormalizeManual(LyricsTrackInfoWidthDip);
         LyricsTrackInfoFontFamily = string.IsNullOrWhiteSpace(LyricsTrackInfoFontFamily) ? null : LyricsTrackInfoFontFamily!.Trim();
@@ -511,6 +532,7 @@ public sealed class AppSettings
         LyricsTrackInfoTextShadowEnabled = LyricsTrackInfoTextShadowEnabled,
         LyricsCoverArtEnabled = LyricsCoverArtEnabled,
         LyricsBarAlignment = LyricsBarAlignment,
-        TaskbarOffsetDip = TaskbarOffsetDip
+        TaskbarOffsetDip = TaskbarOffsetDip,
+        SettingsTheme = SettingsTheme
     };
 }

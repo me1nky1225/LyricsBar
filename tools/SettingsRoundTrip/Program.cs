@@ -1,4 +1,4 @@
-﻿// Settings-window load/save round-trip harness for the v1.4.1 dropdowns.
+// Settings-window load/save round-trip harness for the v1.4.1 dropdowns.
 // Builds the real LyricsBar.Views.SettingsWindow, drives its combo boxes exactly like a user click,
 // and checks both in-memory settings and the JSON written to %LOCALAPPDATA%\LyricsBar\settings.json.
 // Restores the user's settings file at the end.
@@ -188,6 +188,25 @@ internal static class Program
             Check("follow-lyrics clears the family", cleared is null || cleared == "null" ? 1 : 0, 1);
             w8.Close();
 
+            // ---- 设置窗口主题（跟随系统 / 浅色 / 深色）：切换即时刷画刷并落盘回读 ----
+            var wTheme = new SettingsWindow(() => { });
+            ((RadioButton)wTheme.FindName("ThemeDarkRadio")).IsChecked = true;
+            Check("SettingsTheme Dark in memory", SettingsManager.Current.SettingsTheme.ToString(), "Dark");
+            CheckDiskString("SettingsTheme", "Dark");
+            Check("Dark WindowBgBrush", ((SolidColorBrush)wTheme.Resources["WindowBgBrush"]).Color.ToString(), "#FF202020");
+
+            ((RadioButton)wTheme.FindName("ThemeLightRadio")).IsChecked = true;
+            Check("SettingsTheme Light in memory", SettingsManager.Current.SettingsTheme.ToString(), "Light");
+            CheckDiskString("SettingsTheme", "Light");
+            Check("Light WindowBgBrush", ((SolidColorBrush)wTheme.Resources["WindowBgBrush"]).Color.ToString(), "#FFF3F3F3");
+            wTheme.Close();
+
+            var wThemeReload = new SettingsWindow(() => { });
+            Check("reload ThemeLightRadio", ((RadioButton)wThemeReload.FindName("ThemeLightRadio")).IsChecked == true ? 1 : 0, 1);
+            ((RadioButton)wThemeReload.FindName("ThemeSystemRadio")).IsChecked = true;
+            CheckDiskString("SettingsTheme", "System");
+            wThemeReload.Close();
+
             // ---- v1.7.0: 开机自启动勾选框直接驱动 HKCU 的登录启动项，不经过 settings.json ----
             // v1.7.0: the autostart checkbox drives the HKCU logon entry directly; settings.json is not involved.
             const string runKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -204,7 +223,9 @@ internal static class Program
 
                 // 勾上：应当写入带引号的当前 exe 路径，且不落进设置文件。
                 startup.IsChecked = true;
-                var written = runKey?.GetValue("LyricsBar") as string;
+                Console.WriteLine(((TextBlock)w9.FindName("StatusText")).Text);
+                using var verifyKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(runKeyPath);
+                var written = verifyKey?.GetValue("LyricsBar") as string;
                 Console.WriteLine($"registry after tick: {written ?? "<absent>"}");
                 Check("startup entry written", written ?? "<absent>", $"\"{Environment.ProcessPath}\"");
                 Check("startup not persisted to settings.json", ReadDiskNode("StartWithWindows") is null ? 1 : 0, 1);

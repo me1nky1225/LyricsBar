@@ -54,7 +54,14 @@ internal static partial class NativeMethods
     /// <summary>左键抬起消息。与按下配对成一次单击（按下在按钮内、或抬起时指针已移开都不算）。/ Left-button-up message, pairing with the press into a click (a press that started on a button, or a release after the pointer moved away, does not count).</summary>
     internal const int WM_LBUTTONUP = 0x0202;
 
-    /// <summary>滚轮每格的标准增量；wParam 的高 16 位是有符号的倍数。/ One standard wheel notch; the high word of wParam is a signed multiple of it.</summary>
+    /// <summary>系统设置或主题变化消息（wParam / lParam 为字符串 "ImmersiveColorSet" 时表示深浅色切换）。/ System setting change notification.</summary>
+    internal const int WM_SETTINGCHANGE = 0x001A;
+
+    internal const int DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
+    internal const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+    internal const int DWMWA_CAPTION_COLOR = 35;
+
+    /// <summary>鼠标滚轮每格的标准增量；wParam 的高 16 位是有符号的倍数。/ One standard wheel notch; the high word of wParam is a signed multiple of it.</summary>
     internal const int WHEEL_DELTA = 120;
 
     /// <summary>物理像素矩形。/ A rectangle in physical pixels.</summary>
@@ -153,4 +160,7 @@ internal static partial class NativeMethods
     [LibraryImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool DeleteObject(IntPtr hObject);
+
+    [LibraryImport("dwmapi.dll")]
+    internal static partial int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
 }

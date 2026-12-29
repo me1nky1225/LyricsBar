@@ -29,7 +29,7 @@
 音频控制、频谱、性能组件、音量控制、多平台、多语言、自动更新一概没有，只保留上一首 / 下一首与播放 / 暂停。
 
 本项目是 [AF Media Bar](https://github.com/Fervent-Tempo/AF-Media-Bar)（MIT）的衍生作品：歌词取词与解析链路来自上游，
-界面与渲染层改成了原生 WPF 自绘，详见 [与原项目的关系](#与原项目的关系)。当前版本 **1.7.1**，版本历史见 [CHANGELOG.md](CHANGELOG.md)。
+界面与渲染层改成了原生 WPF 自绘，详见 [与原项目的关系](#与原项目的关系)。稳定版 **1.7.1**，版本历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -158,6 +158,12 @@
 
 ## 下载与安装
 
+**[1.8.0-rc.1 候选版](CHANGELOG.md)** 新增设置窗口主题。右键托盘图标打开「设置」，可选「跟随系统」「浅色」「深色」。这只改变设置界面，歌词颜色仍在「排版与颜色」中调整。开机自启动仍在验证，日常使用推荐下方稳定版。
+
+想试用无需 .NET 的版本，可按 [Rust 预览版构建说明](rust/README.md) 编译。两版切换前请备份 %LOCALAPPDATA%\LyricsBar\settings.json，详见[配置差异](rust/DIFFERENCES.md)。
+
+### 稳定版 1.7.1
+
 程序只有一个 exe，下载后在任意**可写**目录双击即可，没有安装过程。
 
 | 获取方式 | 体积 | 说明 |
@@ -165,11 +171,12 @@
 | **完整版** `LyricsBar.exe` | 约 178MB | 自带 .NET 10 运行时，免安装，**推荐** |
 | 精简版 `LyricsBar-fx.exe` | 约 30MB | 不含运行时，目标机需先装 [.NET 10 桌面运行时](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
-去 **[发行版（Releases）页面](https://gitee.com/Weimeng6/lyricsbarrenwulange/releases)** 取最新版。
+**完整版下载（123 网盘）：** https://1841219280.share.123pan.cn/123pan/kxNRTd-vjQS （提取码 `s8yv`）
 
-> **为什么完整版要去网盘？** Gitee 社区版对仓库单文件限制 50MB、对发行版附件单文件限制 100MB，而自带运行时的
-> 单文件包是 178MB，两边都放不下。所以完整版放在网盘，**下载地址写在每个发行版的说明里**；发行版附件里挂的是能放下的精简版。
-> 想只从源码构建也行，见 [从源码构建](#从源码构建)。
+精简版挂在 **[发行版（Releases）页面](https://gitee.com/Weimeng6/lyricsbarrenwulange/releases)** 的附件里，那里也有每个版本的更新说明。
+
+> **为什么完整版不在仓库里？** Gitee 社区版对仓库单文件限制 50MB、对发行版附件单文件限制 100MB，而自带运行时的
+> 单文件包是 178MB，两边都放不下，所以完整版走网盘、精简版才挂附件。想只从源码构建也行，见 [从源码构建](#从源码构建)。
 
 > 钉在发行版附件里的精简版是从 `dist-fx` 出的包，构建产物默认也叫 `LyricsBar.exe`；
 > 上传时把它改名成 `LyricsBar-fx.exe`，免得和网盘里的完整版同名分不清。

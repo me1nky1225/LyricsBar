@@ -1,9 +1,12 @@
 ﻿using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using LyricsBar.Classes.Interop;
 using LyricsBar.Classes.Services;
 using LyricsBar.Classes.Utils;
 using LyricsBar.Classes.Services.Lyrics;
@@ -26,6 +29,7 @@ public partial class SettingsWindow : Window
 
     private readonly Action _redockRequested;
     private readonly Dictionary<string, System.Windows.Controls.CheckBox> _sourceChecks = new(StringComparer.Ordinal);
+    private HwndSource? _hwndSource;
     private bool _loading;
 
     /// <summary>写启动项失败、把勾选框拨回去时置位，避免那次拨动再触发一次写入。/ Set while reverting the checkbox after a failed registry write, so the revert does not trigger another write.</summary>
@@ -37,6 +41,9 @@ public partial class SettingsWindow : Window
     {
         _redockRequested = redockRequested ?? throw new ArgumentNullException(nameof(redockRequested));
         InitializeComponent();
+        SettingsThemePolicy.ApplyThemeResources(
+            Resources,
+            SettingsThemePolicy.ResolveIsDark(SettingsManager.Current.SettingsTheme));
 
         // 标题栏与页头图标共用同一份嵌入的 LyricsBar.ico：取不到时标题栏由系统给默认图标，页头图片直接隐藏，
         // 两条路都不会因为图标缺失而打不开窗口。位图源由 AppIcon 从缓存的 Icon 转出，窗口与托盘互不影响。
@@ -50,6 +57,8 @@ public partial class SettingsWindow : Window
         else
             HeaderIcon.Visibility = Visibility.Collapsed;
 
+        SourceInitialized += OnSourceInitialized;
+        Closed += OnWindowClosed;
         Loaded += (_, _) => SyncFontComboEditState();
         BuildSourceList();
         BuildColorPresetList();
@@ -80,6 +89,55 @@ public partial class SettingsWindow : Window
 
         if (sender is RadioButton { Tag: string tag } && int.TryParse(tag, out var index))
             ShowPage(index);
+    }
+
+    private void OnThemeRadioChecked(object sender, RoutedEventArgs e)
+    {
+        if (_loading || PageDisplay is null)
+            return;
+
+        ApplyTheme();
+        ApplyFromUi(nameof(AppSettings.SettingsTheme));
+    }
+
+    private SettingsThemeMode SelectedThemeMode => ThemeLightRadio.IsChecked == true
+        ? SettingsThemeMode.Light
+        : ThemeDarkRadio.IsChecked == true
+            ? SettingsThemeMode.Dark
+            : SettingsThemeMode.System;
+
+    private void ApplyTheme()
+    {
+        var isDark = SettingsThemePolicy.ResolveIsDark(SelectedThemeMode);
+        SettingsThemePolicy.ApplyThemeResources(Resources, isDark);
+        SettingsThemePolicy.ApplyWindowFrameTheme(this, isDark);
+    }
+
+    private void OnSourceInitialized(object? sender, EventArgs e)
+    {
+        _hwndSource = PresentationSource.FromVisual(this) as HwndSource;
+        _hwndSource?.AddHook(WndProc);
+        SettingsThemePolicy.ApplyWindowFrameTheme(this, SettingsThemePolicy.ResolveIsDark(SelectedThemeMode));
+    }
+
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        _hwndSource?.RemoveHook(WndProc);
+        _hwndSource = null;
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        // 系统深浅色切换时，处于「跟随系统」模式下立即刷新设置窗口的色板与标题栏。
+        if (msg == NativeMethods.WM_SETTINGCHANGE &&
+            lParam != IntPtr.Zero &&
+            string.Equals(Marshal.PtrToStringUni(lParam), "ImmersiveColorSet", StringComparison.OrdinalIgnoreCase) &&
+            SelectedThemeMode == SettingsThemeMode.System)
+        {
+            Dispatcher.BeginInvoke(ApplyTheme);
+        }
+
+        return IntPtr.Zero;
     }
 
     /// <summary>
@@ -207,9 +265,13 @@ public partial class SettingsWindow : Window
         // They are created in code and so do not get the Style="{StaticResource SwitchBox}" the XAML rows carry; it is set
         // here, otherwise these few would fall back to the circle checkbox.
         var switchStyle = (Style)FindResource("SwitchBox");
+        var dividerStyle = (Style)FindResource("CardDivider");
 
         foreach (var sourceId in LyricsSourceCatalog.DefaultOrder)
         {
+            if (SourcePanel.Children.Count > 0)
+                SourcePanel.Children.Add(new Border { Style = dividerStyle });
+
             var check = new System.Windows.Controls.CheckBox
             {
                 Content = LyricsSourceCatalog.GetDisplayName(sourceId),
@@ -262,13 +324,13 @@ public partial class SettingsWindow : Window
                 // The hairline is neutral grey rather than the preset's own colour: a light preset such as pure white would be
                 // invisible on the white card without it, and the same grey is what the comboboxes and buttons already use, so
                 // the card gains no stray neutral tone.
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0x8C, 0x8C, 0x8C)),
                 BorderThickness = new Thickness(1),
                 Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(preset.Hex)),
                 Margin = new Thickness(0, 0, 6, 6),
                 Cursor = Cursors.Hand,
                 ToolTip = preset.Name
             };
+            swatch.SetResourceReference(Border.BorderBrushProperty, "SwatchBorderBrush");
             swatch.MouseLeftButtonDown += (_, _) => target.Text = preset.Hex;
             panel.Children.Add(swatch);
         }
@@ -525,6 +587,19 @@ public partial class SettingsWindow : Window
 
             ColorBox.Text = s.LyricsTextColor;
 
+            switch (s.SettingsTheme)
+            {
+                case SettingsThemeMode.Light:
+                    ThemeLightRadio.IsChecked = true;
+                    break;
+                case SettingsThemeMode.Dark:
+                    ThemeDarkRadio.IsChecked = true;
+                    break;
+                default:
+                    ThemeSystemRadio.IsChecked = true;
+                    break;
+            }
+
             // EnabledSourceIds 为 null 表示"从未配置"，也就是全部启用。
             var enabled = s.LyricsSource.EnabledSourceIds;
             foreach (var (sourceId, check) in _sourceChecks)
@@ -539,6 +614,7 @@ public partial class SettingsWindow : Window
 
         UpdateValueLabels();
         UpdateColorPreview();
+        ApplyTheme();
     }
 
     private void UpdateValueLabels()
@@ -731,6 +807,8 @@ public partial class SettingsWindow : Window
         // 全部勾选时写回 null，而不是列出六个 id：这样以后新增的歌词来源会自动启用。
         s.LyricsSource = new LyricsSourceSettings(
             checkedIds.Length == _sourceChecks.Count ? null : checkedIds);
+
+        s.SettingsTheme = SelectedThemeMode;
 
         SettingsManager.Apply(s, propertyName);
     }

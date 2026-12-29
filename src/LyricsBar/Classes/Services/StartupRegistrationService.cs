@@ -103,6 +103,12 @@ internal static class StartupRegistrationService
             }
 
             key.SetValue(ValueName, command, RegistryValueKind.String);
+            key.Close();
+            if (!IsEnabled())
+            {
+                error = "未能确认登录启动项已保存，请检查系统启动项管理设置。";
+                return false;
+            }
             Log.Info("Startup", $"已写入登录启动项：{command}");
             return true;
         }

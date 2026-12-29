@@ -29,3 +29,5 @@ LyricsBar-dist-backup/
 # 编辑器 / 工具临时文件
 *.tmp
 .dsh-*
+
+/rust/target/
