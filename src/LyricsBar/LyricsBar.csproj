@@ -17,7 +17,7 @@
     <AssemblyTitle>Lyrics Bar</AssemblyTitle>
     <Product>Lyrics Bar</Product>
     <Description>把歌词显示在 Windows 任务栏上的极简工具。Taskbar lyrics for Windows 10/11.</Description>
-    <Version>1.8.0-rc.2</Version>
+    <Version>1.8.0-rc.3</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- 任务栏停靠需要按物理像素定位，因此必须显式声明 DPI 感知；app.manifest 里是 PerMonitorV2。 -->
     <ApplicationIcon>LyricsBar.ico</ApplicationIcon>
@@ -49,6 +49,8 @@
   <ItemGroup>
     <!-- 取词与歌词解析（网易云 / QQ音乐 / 酷狗 / 汽水 / LRCLIB 的搜索与 LRC/YRC/QRC 解析都在这个包里）。 -->
     <PackageReference Include="Lyricify.Lyrics.Helper" Version="0.2.0" />
+    <!-- Pin the transitive dependency to the fix for GHSA-vmv3-wvjp-wqpj. -->
+    <PackageReference Include="System.Formats.Cbor" Version="8.0.2" />
     <!-- 歌词与曲目的元数据相似度打分。 -->
     <PackageReference Include="F23.StringSimilarity" Version="7.0.1" />
     <!-- 逐字歌词渲染宿主。 -->
@@ -58,6 +60,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="SettingsSafetyProbe" />
+    <InternalsVisibleTo Include="SettingsRoundTrip" />
+    <InternalsVisibleTo Include="CoverArtProbe" />
     <!--
       应用图标以嵌入资源随程序集走一份（托盘与窗口标题栏用），同时 ApplicationIcon 会把它写进 exe 的资源区
       （资源管理器与任务栏按钮用）。两者来源是同一个文件，不额外维护副本。

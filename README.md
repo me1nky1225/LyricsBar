@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://gitee.com/Weimeng6/lyricsbarrenwulange/stargazers"><img src="https://gitee.com/Weimeng6/lyricsbarrenwulange/badge/star.svg?theme=dark" alt="Gitee Stars"></a>
   <a href="https://gitee.com/Weimeng6/lyricsbarrenwulange/members"><img src="https://gitee.com/Weimeng6/lyricsbarrenwulange/badge/fork.svg?theme=dark" alt="Gitee Forks"></a>
-  <img src="https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-1.7.1-2ea44f?style=flat-square" alt="最新版本">
+  <img src="https://img.shields.io/badge/WPF-1.8.0--rc.3-0078d4?style=flat-square" alt="WPF 1.8.0-rc.3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue?style=flat-square" alt="许可证"></a>
   <img src="https://img.shields.io/badge/%E7%B3%BB%E7%BB%9F-Windows%2010%2F11%20x64-0078d4?style=flat-square" alt="系统要求">
   <img src="https://img.shields.io/badge/%E6%AD%8C%E8%AF%8D%E6%9D%A5%E6%BA%90-5%20%E4%B8%AA-2ea44f?style=flat-square" alt="歌词来源">
@@ -29,7 +29,7 @@
 音频控制、频谱、性能组件、音量控制、多平台、多语言、自动更新一概没有，只保留上一首 / 下一首与播放 / 暂停。
 
 本项目是 [AF Media Bar](https://github.com/Fervent-Tempo/AF-Media-Bar)（MIT）的衍生作品：歌词取词与解析链路来自上游，
-界面与渲染层改成了原生 WPF 自绘，详见 [与原项目的关系](#与原项目的关系)。稳定版 **1.7.1**，版本历史见 [CHANGELOG.md](CHANGELOG.md)。
+界面与渲染层改成了原生 WPF 自绘，详见 [与原项目的关系](#与原项目的关系)。当前 WPF 源码为 **1.8.0-rc.3**，版本历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -131,9 +131,8 @@
 - 设置 →「高级」→「开机自启动」勾上，登录 Windows 时歌词栏自动出现；取消勾选即移除，**不需要管理员权限**
 - 实现方式是当前用户的登录启动项（注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下的 `LyricsBar` 值），
   不动系统服务、不建计划任务，卸载时取消勾选即可，不留残留
-- 歌词栏是绿色单文件，**把 exe 挪走或改名后**，启动项里的旧路径会失效——下次启动程序会自动把启动项改成当前路径
-  （日志「Startup」分类有记录）
-- 状态以注册表为准：在任务管理器「启动应用」里关掉它，下次打开设置窗口时勾选框会如实显示未启用
+- 挪走或改名后，正常启动会修复失效的本地单文件路径。旧版仍在时保留原路径，想切换请在新版里勾选。自检、预览、重复启动和 `--no-dock` 模式不会改写启动项。
+- 勾选框表示登录启动项指向当前程序。请另在任务管理器的「启动应用」中确认 LyricsBar 已启用。
 
 ### 轻量
 
@@ -158,13 +157,13 @@
 
 ## 下载与安装
 
-[GitHub 候选版下载](https://github.com/me1nky1225/LyricsBar/releases/tag/v1.8.0-rc.2) · 完整版自带运行时，精简版需要 .NET 10 桌面运行时。Rust 预览版请单独解压。
+[GitHub 正式版 V1.6.1](https://github.com/me1nky1225/LyricsBar/releases/tag/V1.6.1) · [GitHub 候选版 v1.8.0-rc.2](https://github.com/me1nky1225/LyricsBar/releases/tag/v1.8.0-rc.2) · [所有发布包](https://github.com/me1nky1225/LyricsBar/releases)
 
-**[1.8.0-rc.2 候选版](CHANGELOG.md)** 新增设置窗口主题。右键托盘图标打开「设置」，可选「跟随系统」「浅色」「深色」。这只改变设置界面，歌词颜色仍在「排版与颜色」中调整。开机自启动仍在验证，日常使用推荐下方稳定版。
+**[1.8.0-rc.3 候选版源码](CHANGELOG.md)** 延续设置窗口主题、封面缩放和歌词时间轴修复，新增设置备份、长句回拖和启动项保护。完整版自带运行时，精简版需要 .NET 10 桌面运行时。Windows 重新登录仍待验证。
 
 想试用无需 .NET 的版本，可按 [Rust 预览版构建说明](rust/README.md) 编译。两版切换前请备份 %LOCALAPPDATA%\LyricsBar\settings.json，详见[配置差异](rust/DIFFERENCES.md)。
 
-### 稳定版 1.7.1
+### Gitee 稳定版 1.7.1
 
 程序只有一个 exe，下载后在任意**可写**目录双击即可，没有安装过程。
 
@@ -338,7 +337,7 @@ v1.7.1 修掉了「没在播放也每秒重画 20 次」和「按显示器刷新
 
 | 异常 | 保护 | 你会看到 |
 |---|---|---|
-| 位置偶尔抖动或短暂回退（v1.4.9） | 选行迟滞：行号与擦亮位置都不回退，真回拖（退到行首前超过 0.6 秒）才让路 | 歌词不再往回跳，擦亮只向前推进 |
+| 位置偶尔抖动或短暂回退 | 过滤小幅回退。退到行首前超过 0.6 秒，或收到至少 3 秒的回退时重新定位 | 减少抖动，同一句内大幅回拖也能同步 |
 | 特征码在当前 `cloudmusic.dll` 上失配（v1.4.8） | 自动退回内存扫描通道 | 日志一行「未命中…退回内存扫描通道」 |
 | 上报值周期性塌回 0–1.5 秒（v1.4.5） | 三条通道互相印证；塌回开头的向后跳要连续 3 拍才认 | 歌词不再被拽回第一行再追回来 |
 | 内存锁定后推进速度与本地计时长期不符（v1.4.6） | 10 秒窗口内推进量之差持续超 5 秒即作废重扫 | 日志一行「内存通道已失效」，随后重新锁定 |
@@ -380,6 +379,8 @@ LyricsBar.exe --render-preview             # 把每种歌词排版各画一张 P
 
 **日志位置**：`%LOCALAPPDATA%\LyricsBar\lyricsbar.log`（超过 1MB 自动清空重写）
 **设置位置**：`%LOCALAPPDATA%\LyricsBar\settings.json`
+
+WPF 版替换已有设置时会将上一次有效配置保存在同目录的 `settings.json.bak`。主文件损坏时自动读取备份，主动删除主文件后使用默认设置。
 
 ---
 

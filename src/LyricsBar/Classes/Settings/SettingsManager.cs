@@ -1,6 +1,4 @@
 using System.IO;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using LyricsBar.Classes.Utils;
 
 namespace LyricsBar.Classes.Settings;
@@ -30,12 +28,7 @@ public sealed class SettingsChangedEventArgs(string? propertyName = null, Settin
 public static class SettingsManager
 {
     private static readonly object _sync = new();
-    private static readonly JsonSerializerOptions _json = new()
-    {
-        WriteIndented = true,
-        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-        Converters = { new JsonStringEnumConverter() }
-    };
+    private static readonly object _fileSync = new();
 
     private static AppSettings _current = new();
 
@@ -52,38 +45,27 @@ public static class SettingsManager
     }
 
     /// <summary>设置文件所在目录：%LOCALAPPDATA%\LyricsBar。/ The settings directory: %LOCALAPPDATA%\LyricsBar.</summary>
-    public static string Directory { get; } = Path.Combine(
+    public static string Directory { get; internal set; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "LyricsBar");
 
     /// <summary>设置文件完整路径。/ Full path of the settings file.</summary>
-    public static string FilePath { get; } = Path.Combine(Directory, "settings.json");
+    public static string FilePath => Path.Combine(Directory, "settings.json");
 
     /// <summary>设置发生变化后触发；订阅者需自行切回 UI 线程。/ Raised after settings change; subscribers must marshal to the UI thread themselves.</summary>
     public static event EventHandler<SettingsChangedEventArgs>? Changed;
 
     /// <summary>
-    /// 从磁盘读取设置；文件缺失或损坏时回落到默认值并保持可用，不抛异常。
-    /// Loads settings from disk; a missing or corrupt file falls back to defaults and stays usable instead of throwing.
+    /// 主文件损坏时优先从备份恢复，首次启动使用默认值。
+    /// Recover corrupt settings from the last valid copy. First launch uses defaults.
     /// </summary>
     public static void Load()
     {
-        AppSettings loaded;
-        try
+        lock (_fileSync)
         {
-            loaded = File.Exists(FilePath)
-                ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), _json) ?? new AppSettings()
-                : new AppSettings();
-        }
-        catch (Exception ex)
-        {
-            Log.Warn("Settings", $"设置文件读取失败，已回落到默认值: {ex.Message}");
-            loaded = new AppSettings();
-        }
-
-        lock (_sync)
-        {
-            _current = loaded.Normalize();
+            var loaded = SettingsFile.Load(FilePath, message => Log.Warn("Settings", message));
+            lock (_sync)
+                _current = loaded;
         }
     }
 
@@ -133,8 +115,14 @@ public static class SettingsManager
     {
         try
         {
-            System.IO.Directory.CreateDirectory(Directory);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(Current, _json));
+            // Serialize writers without blocking render-time reads on disk I/O.
+            lock (_fileSync)
+            {
+                AppSettings snapshot;
+                lock (_sync)
+                    snapshot = _current.Clone();
+                SettingsFile.Save(FilePath, snapshot);
+            }
         }
         catch (Exception ex)
         {

@@ -252,6 +252,25 @@ Check(
     wordedQuarter is > 0.24 and < 0.26 && wordedAfterWords == 1 && wordedPast == 1,
     $"{wordedQuarter:0.00} / {wordedAfterWords:0.00} / {wordedPast:0.00}");
 
+// A real rewind must reach the rendered progress, including within one long word-timed line.
+var longLyrics = new LyricsResult("test", new LyricDocument([worded], LyricsSyncType.SyllableSynced, "YRC"));
+var longCursor = new LyricLineCursor();
+LyricsPresentationFrame FrameAt(double t) => LyricsPresentationProjector.Project(
+    At(t) with { Lyrics = longLyrics }, settings, stamp, longCursor);
+var high = FrameAt(7);
+var smallDip = FrameAt(6.3);
+var back = FrameAt(4);
+var resumed = FrameAt(5);
+Check("长句内小幅抖动不回退", smallDip.LineProgress == high.LineProgress, $"{smallDip.LineProgress}");
+Check("同一句回拖 3 秒后按新位置继续擦亮",
+    back.CurrentLineIndex == 0 && back.LineProgress == 0.4 && back.WordScanProgress == 0.5 &&
+    resumed.LineProgress > back.LineProgress && resumed.WordScanProgress > back.WordScanProgress,
+    $"{high.LineProgress} → {back.LineProgress} → {resumed.LineProgress}");
+var boundary = new LyricLineCursor();
+boundary.Resolve("A", lines, 14.5);
+var landed = boundary.Resolve("A", lines, 9.9);
+Check("大幅回拖到上一句末尾", landed.Index == 1 && landed.ScanSeconds == 9.9, $"{landed}");
+
 Console.WriteLine();
 if (failures.Count == 0)
 {

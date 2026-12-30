@@ -20,8 +20,8 @@ public readonly record struct LyricLineSelection(int Index, double ScanSeconds);
 /// ① 行号不回退：位置在本行内抖动（哪怕掉到行首之前一点）时，仍旧显示同一行；
 ///    Line index does not step back: while the position jitters inside the current line — even a little before its
 ///    start — the same line stays on screen.
-/// ② 擦亮位置不回退：同一行内，用于算进度的位置只增不减。
-///    Scan position does not step back: inside one line the position feeding the progress only moves forward.
+/// ② 行内小幅抖动不会回退擦亮位置。达到播放位置跳变阈值时，允许直接回到长句中间。
+///    Ignore small reversals, but re-anchor on a large seek even inside one line.
 /// 真的往回拖（位置退到当前行起点之前超过 <see cref="BackwardSeekToleranceSeconds"/> 秒）时两条规则都立即让路，
 /// 否则用户拖回上一句会看到"歌词赖着不动"。
 /// A real drag backwards (the position falls more than <see cref="BackwardSeekToleranceSeconds"/> seconds before the start
@@ -83,31 +83,17 @@ public sealed class LyricLineCursor
         }
 
         var raw = LyricLineIndexPolicy.FindIndex(lines, positionSeconds);
-        if (raw != _index)
+        // A long rewind may land within the same line or just before its start.
+        var largeRewind = _scanSeconds - positionSeconds >= PositionArbitrationPolicy.DiscontinuitySeconds;
+        var previousLine = raw < _index && positionSeconds < _lineStart - BackwardSeekToleranceSeconds;
+        if (raw > _index || previousLine || largeRewind)
         {
-            var rewind = raw < _index;
-            var seekBack = rewind && positionSeconds < _lineStart - BackwardSeekToleranceSeconds;
-            if (!rewind || seekBack)
-            {
-                // 换行（前进，或确认是往回拖）：行号跟随，擦亮位置重新对准当前帧。
-                // A line change (moving forward, or a confirmed rewind): the index follows and the scan position re-anchors
-                // to this frame.
-                _index = raw;
-                _lineStart = raw >= 0 && raw < lines.Count ? lines[raw].Start : 0;
-                _scanSeconds = positionSeconds;
-            }
-            else if (positionSeconds > _scanSeconds)
-            {
-                // 行内抖动导致的"原始行号回退"：行号原地不动，但位置真的前进了就照样推进擦亮。
-                // A raw index that steps back from jitter: the index stays put, but real forward movement still advances the
-                // highlight.
-                _scanSeconds = positionSeconds;
-            }
+            _index = raw;
+            _lineStart = raw >= 0 ? lines[raw].Start : 0;
+            _scanSeconds = positionSeconds;
         }
         else if (positionSeconds > _scanSeconds)
         {
-            // 同一行：行号不动，擦亮位置只增不减。
-            // Same line: the index stays put and the scan position only moves forward.
             _scanSeconds = positionSeconds;
         }
 

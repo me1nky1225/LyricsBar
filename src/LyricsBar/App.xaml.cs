@@ -34,10 +34,6 @@ public partial class App : System.Windows.Application
         SettingsManager.Load();
         Log.Info("App", $"LyricsBar 启动，设置文件 {SettingsManager.FilePath}");
 
-        // 用户挪过 exe（或改了名）后，登录启动项里的旧路径就指不到了；这里顺手改成当前路径。
-        // After the exe was moved or renamed the startup entry still holds the old path; rewrite it to the current one.
-        StartupRegistrationService.SyncIfStale();
-
         // --diagnose 是命令行自检入口：只查环境与歌词链路，结果写日志后立即退出，不创建任何窗口。
         // 它必须排在单实例检查之前——用户正是在歌词栏出问题、程序还开着的时候才会去跑自检，
         // 若先做单实例判断，自检会被静默吞掉，什么也查不到。
@@ -99,6 +95,10 @@ public partial class App : System.Windows.Application
             exit: ExitApplication,
             resetLyricsPosition: ResetLyricsPosition,
             nudgeLyricsPosition: NudgeLyricsPosition);
+
+        // Only the normal, running primary instance can repair a moved executable.
+        if (!noDock)
+            StartupRegistrationService.SyncIfStale();
 
         _ = StartMediaAsync();
 

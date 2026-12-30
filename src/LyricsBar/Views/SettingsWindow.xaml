@@ -1299,7 +1299,7 @@
                     <TextBlock Text="系统与启动" Style="{StaticResource GroupLabel}" />
                     <Border Style="{StaticResource SettingsCard}">
                         <CheckBox x:Name="StartWithWindowsCheck" Style="{StaticResource SwitchBox}"
-                                  ToolTip="写入当前用户的登录启动项（注册表 HKCU\…\Run），不需要管理员权限。exe 挪到别处或改名后，下次启动会自动把启动项改成新路径；卸载时取消勾选即可。">
+                                  ToolTip="勾选后将当前程序登记为登录启动项，替换旧版本路径。旧文件仍在时不会自动切换。请同时确认任务管理器的「启动应用」中已启用 LyricsBar。">
                             <StackPanel>
                                 <TextBlock Text="开机自启动" />
                                 <TextBlock Text="登录 Windows 时自动启动歌词栏" Style="{StaticResource RowHint}" />

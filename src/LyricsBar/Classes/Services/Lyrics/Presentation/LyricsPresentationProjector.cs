@@ -165,9 +165,8 @@ public static class LyricsPresentationProjector
         // lyric line index and needs no pinning.
         var emittedLineIndex = index;
 
-        // 行内进度与逐字擦亮用的是迟滞后的位置：同一行里它只增不减，擦亮才不会往回跳。
-        // Line and syllable progress use the hysteretic position: inside one line it only moves forward, so the highlight
-        // cannot jump back.
+        // 行进度与逐字擦亮共用防抖后的位置，回拖时同步重定位。
+        // Line and syllable progress share the same filtered position, including on rewind.
         var lineProgress = ResolveLineProgress(currentLine, lineSelection.ScanSeconds);
         // 逐字擦亮作用于主行，而主行始终是当前歌词行，所以只要有逐字时间轴就开着。
         // Syllable highlighting belongs to the main row, which is always the current lyric line, so it stays on whenever a

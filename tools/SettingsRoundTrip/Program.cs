@@ -1,7 +1,6 @@
 // Settings-window load/save round-trip harness for the v1.4.1 dropdowns.
 // Builds the real LyricsBar.Views.SettingsWindow, drives its combo boxes exactly like a user click,
-// and checks both in-memory settings and the JSON written to %LOCALAPPDATA%\LyricsBar\settings.json.
-// Restores the user's settings file at the end.
+// and checks memory, temporary JSON files and an isolated non-startup registry key.
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,24 +8,25 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using LyricsBar.Classes.Services;
 using LyricsBar.Classes.Services.Lyrics.Presentation;
 using LyricsBar.Classes.Settings;
 using LyricsBar.Views;
 
 internal static class Program
 {
-    private static readonly string SettingsPath =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LyricsBar", "settings.json");
+    private static string SettingsPath => SettingsManager.FilePath;
 
     private static int _fail;
 
     [STAThread]
     private static int Main()
     {
-        var backup = Path.Combine(Path.GetTempPath(), "lyricsbar-settings-backup-" + Guid.NewGuid().ToString("N") + ".json");
-        var hadFile = File.Exists(SettingsPath);
-        if (hadFile) File.Copy(SettingsPath, backup, true);
-        Console.WriteLine($"settings: {SettingsPath} (backup {(hadFile ? backup : "<none>")})");
+        var folder = Directory.CreateTempSubdirectory("LyricsBar round trip ");
+        SettingsManager.Directory = folder.FullName;
+        var runKeyPath = @"Software\LyricsBar.Tests." + Guid.NewGuid().ToString("N");
+        StartupRegistrationService.RunKeyPath = runKeyPath;
+        Console.WriteLine($"settings: {SettingsPath}");
 
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         try
@@ -68,6 +68,7 @@ internal static class Program
 
             // ---- load path: a freshly built window must show what was just saved ----
             w.Close();
+            SettingsManager.Load();
             var w2 = new SettingsWindow(() => { });
             var match2 = (ComboBox)w2.FindName("MatchStrictnessCombo");
             var second2 = (ComboBox)w2.FindName("SecondaryLineCombo");
@@ -80,6 +81,7 @@ internal static class Program
             var saved = JsonNode.Parse(File.ReadAllText(SettingsPath))!;
             saved["LyricsSecondaryLine"]!["Order"] = new JsonArray("Translation", "NextLine", "Romanization");
             File.WriteAllText(SettingsPath, saved.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            SettingsManager.Load();
             var w3 = new SettingsWindow(() => { });
             Check("seeded non-preset order falls back to 0", ((ComboBox)w3.FindName("SecondaryLineCombo")).SelectedIndex, 0);
             Check("seeded non-preset order keeps strictness", ((ComboBox)w3.FindName("MatchStrictnessCombo")).SelectedIndex, 1);
@@ -201,22 +203,18 @@ internal static class Program
             Check("Light WindowBgBrush", ((SolidColorBrush)wTheme.Resources["WindowBgBrush"]).Color.ToString(), "#FFF3F3F3");
             wTheme.Close();
 
+            SettingsManager.Load();
             var wThemeReload = new SettingsWindow(() => { });
             Check("reload ThemeLightRadio", ((RadioButton)wThemeReload.FindName("ThemeLightRadio")).IsChecked == true ? 1 : 0, 1);
             ((RadioButton)wThemeReload.FindName("ThemeSystemRadio")).IsChecked = true;
             CheckDiskString("SettingsTheme", "System");
             wThemeReload.Close();
 
-            // ---- v1.7.0: 开机自启动勾选框直接驱动 HKCU 的登录启动项，不经过 settings.json ----
-            // v1.7.0: the autostart checkbox drives the HKCU logon entry directly; settings.json is not involved.
-            const string runKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-            using var runKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(runKeyPath, writable: true);
-            var originalStartup = runKey?.GetValue("LyricsBar") as string;
-            Console.WriteLine($"startup: original={(originalStartup ?? "<absent>")}");
-            try
+            // Exercise the real checkbox and registry code without registering an executable for login.
+            using (var runKey = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(
+                runKeyPath, writable: true, options: Microsoft.Win32.RegistryOptions.Volatile))
             {
                 // 起点：没有任何启动项时，勾选框必须是空的（状态以注册表为准，不看设置文件）。
-                runKey?.DeleteValue("LyricsBar", throwOnMissingValue: false);
                 var w9 = new SettingsWindow(() => { });
                 var startup = (CheckBox)w9.FindName("StartWithWindowsCheck");
                 Check("startup unchecked when no entry", startup.IsChecked == true ? 1 : 0, 0);
@@ -227,25 +225,28 @@ internal static class Program
                 using var verifyKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(runKeyPath);
                 var written = verifyKey?.GetValue("LyricsBar") as string;
                 Console.WriteLine($"registry after tick: {written ?? "<absent>"}");
-                Check("startup entry written", written ?? "<absent>", $"\"{Environment.ProcessPath}\"");
+                Check("startup entry written", written ?? "<absent>", StartupRegistrationService.ResolveLaunchCommand()!);
                 Check("startup not persisted to settings.json", ReadDiskNode("StartWithWindows") is null ? 1 : 0, 1);
 
                 // 取消：值要被删掉，而不是留空字符串。
                 startup.IsChecked = false;
-                Check("startup entry removed", runKey?.GetValue("LyricsBar") as string ?? "<absent>", "<absent>");
+                Check("startup entry removed", runKey.GetValue("LyricsBar") as string ?? "<absent>", "<absent>");
                 w9.Close();
 
                 // 指向旧路径的残留值：勾选框按"未启用"显示（开机时自愈会把路径改回来，窗口打开时已经改过了）。
-                runKey?.SetValue("LyricsBar", "\"C:\\Program Files\\Old\\LyricsBar.exe\"");
+                runKey.SetValue("LyricsBar", $"\"{Path.Combine(folder.FullName, "Old.exe")}\"");
                 var w10 = new SettingsWindow(() => { });
                 Check("stale path shows unchecked", ((CheckBox)w10.FindName("StartWithWindowsCheck")).IsChecked == true ? 1 : 0, 0);
                 w10.Close();
-            }
-            finally
-            {
-                if (originalStartup is null) runKey?.DeleteValue("LyricsBar", throwOnMissingValue: false);
-                else runKey?.SetValue("LyricsBar", originalStartup);
-                Console.WriteLine($"restored startup entry: {runKey?.GetValue("LyricsBar") as string ?? "<absent>"}");
+                StartupRegistrationService.SyncIfStale();
+                Check("repair moved executable", StartupRegistrationService.IsEnabled() ? 1 : 0, 1);
+                var other = Path.Combine(folder.FullName, "Other.exe");
+                File.WriteAllBytes(other, []);
+                runKey.SetValue("LyricsBar", $"\"{other}\"");
+                StartupRegistrationService.SyncIfStale();
+                Check("preserve another copy", (string)runKey.GetValue("LyricsBar")!, $"\"{other}\"");
+                Check("do not delete another copy", StartupRegistrationService.TrySetEnabled(false, out _) ? 1 : 0, 0);
+                Check("other copy still registered", (string)runKey.GetValue("LyricsBar")!, $"\"{other}\"");
             }
         }
         catch (Exception ex)
@@ -255,9 +256,8 @@ internal static class Program
         }
         finally
         {
-            if (hadFile) File.Copy(backup, SettingsPath, true);
-            else File.Delete(SettingsPath);
-            Console.WriteLine($"restored settings file (hadFile={hadFile})");
+            folder.Delete(recursive: true);
+            Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(runKeyPath, throwOnMissingSubKey: false);
         }
 
         Console.WriteLine(_fail == 0 ? "RESULT: PASS" : $"RESULT: FAIL ({_fail})");

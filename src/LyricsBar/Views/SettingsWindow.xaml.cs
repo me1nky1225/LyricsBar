@@ -483,15 +483,15 @@ public partial class SettingsWindow : Window
         if (StartupRegistrationService.TrySetEnabled(enabled, out var error))
         {
             StatusText.Text = enabled
-                ? "已加入登录启动项：下次登录 Windows 时会自动启动歌词栏。"
+                ? "已登记当前程序。请确认任务管理器的「启动应用」中已启用 LyricsBar。"
                 : "已从登录启动项移除，下次登录不再自动启动。";
             return;
         }
 
         StatusText.Text = $"设置开机自启动失败：{error}";
         _revertingStartupCheck = true;
-        StartWithWindowsCheck.IsChecked = !enabled;
-        _revertingStartupCheck = false;
+        try { StartWithWindowsCheck.IsChecked = StartupRegistrationService.IsEnabled(); }
+        finally { _revertingStartupCheck = false; }
     }
 
     private void LoadFromSettings()
@@ -516,9 +516,7 @@ public partial class SettingsWindow : Window
             SoftwareRenderCheck.IsChecked = s.DisableWebView2Gpu;
             CompatibilityModeCheck.IsChecked = s.WebView2CompatibilityMode;
 
-            // 启动项不在设置文件里：状态以注册表为准（用户可能在任务管理器里关过），_loading 保证这次赋值不会写回去。
-            // The startup entry is not in the settings file: the registry decides (the user may have turned it off in Task
-            // Manager), and _loading keeps this assignment from writing back.
+            // Only the Run command is checked here. Task Manager has its own enable/disable state.
             StartWithWindowsCheck.IsChecked = StartupRegistrationService.IsEnabled();
 
             FontSizeSlider.Value = s.LyricsFontSize;

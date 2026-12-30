@@ -10,14 +10,14 @@ namespace LyricsBar.Classes.Services;
 /// </summary>
 /// <remarks>
 /// The current user's logon startup entry (HKCU\…\Run); one value, no administrator rights required.
-/// 启动项里存的是绝对路径，而歌词栏是绿色单文件，用户随时可能把它挪到别处。所以除了"写/删"，
-/// 还有一个"自愈"入口：启动时发现值还在、但指向的路径不是当前 exe，就顺手改成当前路径。
-/// The entry stores an absolute path and the bar is a portable single file that users move around, so besides
-/// write/delete there is a self-heal entry point: on startup, if the value exists but points somewhere else, rewrite it.
+/// 启动项里存的是绝对路径，用户可能把绿色单文件挪到别处。
+/// 仅在旧 exe 确实不存在时修复路径，保留其他可用副本和自定义命令。
+/// Only repair a missing portable executable, preserving other installations and custom commands.
 /// </remarks>
 internal static class StartupRegistrationService
 {
-    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    // The settings-window probe substitutes a unique, non-startup key before creating any controls.
+    internal static string RunKeyPath { get; set; } = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "LyricsBar";
 
     /// <summary>
@@ -81,16 +81,27 @@ internal static class StartupRegistrationService
         error = null;
         try
         {
-            using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true);
-            if (key is null)
-            {
-                error = "打不开当前用户的启动项注册表键。";
-                return false;
-            }
-
             if (!enabled)
             {
-                key.DeleteValue(ValueName, throwOnMissingValue: false);
+                using (var write = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true))
+                {
+                    if (write?.GetValue(ValueName) is { } existing)
+                    {
+                        if (existing is not string value ||
+                            !string.Equals(value.Trim(), ResolveLaunchCommand(), StringComparison.OrdinalIgnoreCase))
+                        {
+                            error = "启动项已指向其他程序，请重新打开设置确认。";
+                            return false;
+                        }
+                        write.DeleteValue(ValueName, throwOnMissingValue: false);
+                    }
+                }
+                using var read = Registry.CurrentUser.OpenSubKey(RunKeyPath);
+                if (read?.GetValue(ValueName) is not null)
+                {
+                    error = "未能确认登录启动项已移除，请检查系统启动项管理设置。";
+                    return false;
+                }
                 Log.Info("Startup", "已移除登录启动项。");
                 return true;
             }
@@ -102,8 +113,8 @@ internal static class StartupRegistrationService
                 return false;
             }
 
-            key.SetValue(ValueName, command, RegistryValueKind.String);
-            key.Close();
+            using (var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true))
+                key.SetValue(ValueName, command, RegistryValueKind.String);
             if (!IsEnabled())
             {
                 error = "未能确认登录启动项已保存，请检查系统启动项管理设置。";
@@ -120,11 +131,27 @@ internal static class StartupRegistrationService
         }
     }
 
-    /// <summary>
-    /// 启动时调用：启动项存在但指向的路径与当前 exe 不符（用户挪过文件 / 改过名）时，改写成当前路径。
-    /// Called at startup: when the entry exists but does not point at the current exe (the file was moved or renamed),
-    /// rewrite it to the current path.
-    /// </summary>
+    internal static bool NeedsRepair(string existing, string command)
+    {
+        // Only accept the exact single-executable format produced by ResolveLaunchCommand.
+        static bool IsPortable(string value) =>
+            value.Length > 2 && value[0] == '"' && value[^1] == '"' &&
+            !value.AsSpan(1, value.Length - 2).Contains('"') &&
+            value.EndsWith(".exe\"", StringComparison.OrdinalIgnoreCase) &&
+            Path.IsPathFullyQualified(value[1..^1]) && !value.StartsWith("\"\\\\", StringComparison.Ordinal);
+
+        existing = existing.Trim();
+        if (string.Equals(existing, command, StringComparison.OrdinalIgnoreCase) ||
+            !IsPortable(existing) || !IsPortable(command))
+            return false;
+
+        // File.Exists also returns false for access failures. Only absence warrants a rewrite.
+        try { File.GetAttributes(existing[1..^1]); }
+        catch (FileNotFoundException) { return true; }
+        catch (DirectoryNotFoundException) { return true; }
+        return false;
+    }
+
     public static void SyncIfStale()
     {
         try
@@ -134,13 +161,18 @@ internal static class StartupRegistrationService
                 return; // 没启用过，什么都不做。 / Never enabled: nothing to do.
 
             var command = ResolveLaunchCommand();
-            if (command is null)
+            if (command is null || !NeedsRepair(existing, command))
                 return;
-            if (string.Equals(existing.Trim(), command, StringComparison.OrdinalIgnoreCase))
-                return; // 已经指向本程序。 / Already points here.
 
             using var write = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true);
-            write?.SetValue(ValueName, command, RegistryValueKind.String);
+            if (write is null || !Equals(write.GetValue(ValueName), existing))
+                return;
+            write.SetValue(ValueName, command, RegistryValueKind.String);
+            if (!IsEnabled())
+            {
+                Log.Warn("Startup", "未能确认登录启动项路径已更新。");
+                return;
+            }
             Log.Info("Startup", $"登录启动项指向旧路径，已更新：{existing} → {command}");
         }
         catch (Exception ex)

@@ -8,6 +8,7 @@
 | Microsoft.Web.WebView2 | 专有（可再分发） | 歌词渲染宿主——**v1.4.0 起默认不再使用**，只在设置里把「歌词渲染」切回「网页（WebView2）」时才启用；默认路径是原生自绘，不起任何浏览器子进程 |
 | OpenccNetLib | Apache-2.0 | 繁简转换 |
 | F23.StringSimilarity | MIT | 曲目元数据匹配打分 |
+| System.Formats.Cbor | MIT | CBOR 编解码，固定间接依赖的补丁版本 |
 
 > 注意：歌词前端（`src/LyricsBar/Web/Lyrics/**`）与 WebView2 宿主是**逐字移植**自 AF Media Bar 的部分。
 > v1.4.0 新增的原生渲染器（`Classes/Services/Lyrics/Presentation/LyricsNativeRenderer.cs`）是**本项目自己写的**，
