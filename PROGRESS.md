@@ -1,6 +1,6 @@
 # LyricsBar · Rust 重写进度
 
-测量口径见 `RUST-REWRITE-HANDOFF.md` §13，脚本在 `rust/tools/measure-memory.ps1`。
+测量口径见 `RUST-REWRITE-HANDOFF.md` §13，脚本在 `tools/measure-memory.ps1`。
 每一行都是同机实测（Windows x64，2560×1440 @ 150%，主任务栏 2560×72，2026-12-15）。
 
 ## 里程碑总览

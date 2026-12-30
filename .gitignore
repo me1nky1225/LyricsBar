@@ -1,33 +1,14 @@
-bin/
-obj/
-.vs/
-*.user
-*.suo
-
-# 发布产物与版本归档：单文件 exe 有 78MB，不适合进版本库。
-# 基线二进制单独归档在 releases/ 下，需要时手动分发。
-dist/
-dist-*/
-releases/
-
-# --render-preview 的离屏自检输出：随时可由命令重新生成，不进版本库。
-.preview/
-.preview*/
-
-# 打包方式内存对比用的临时产物。
-.memprobe/
-
-# 发版前的 exe 备份：每个 186MB，只放在工作目录的 ../LyricsBar-dist-backup/ 里，绝不进版本库。
-LyricsBar-dist-backup/
-
-# 构建 / 发布日志
+/target/
+/.vs/
 *.log
-
-# AI 协作过程的记忆文件：属于开发过程记录，不公开
-.workbuddy-ai/
-
-# 编辑器 / 工具临时文件
 *.tmp
-.dsh-*
-
-/rust/target/
+/dist/
+/dist-*/
+/releases/
+/.preview*/
+/bin/
+/obj/
+/src/LyricsBar/bin/
+/src/LyricsBar/obj/
+/tools/*/bin/
+/tools/*/obj/
