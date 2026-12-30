@@ -157,11 +157,11 @@
 
 ## 下载与安装
 
-[GitHub 正式版 V1.6.1](https://github.com/me1nky1225/LyricsBar/releases/tag/V1.6.1) · [GitHub 候选版 v1.8.0-rc.2](https://github.com/me1nky1225/LyricsBar/releases/tag/v1.8.0-rc.2) · [所有发布包](https://github.com/me1nky1225/LyricsBar/releases)
+[GitHub 正式版 V1.6.1](https://github.com/me1nky1225/LyricsBar/releases/tag/V1.6.1) · [GitHub 候选版 v1.8.0-rc.3](https://github.com/me1nky1225/LyricsBar/releases/tag/v1.8.0-rc.3) · [所有发布包](https://github.com/me1nky1225/LyricsBar/releases)
 
 **[1.8.0-rc.3 候选版源码](CHANGELOG.md)** 延续设置窗口主题、封面缩放和歌词时间轴修复，新增设置备份、长句回拖和启动项保护。完整版自带运行时，精简版需要 .NET 10 桌面运行时。Windows 重新登录仍待验证。
 
-想试用无需 .NET 的版本，可按 [Rust 预览版构建说明](rust/README.md) 编译。两版切换前请备份 %LOCALAPPDATA%\LyricsBar\settings.json，详见[配置差异](rust/DIFFERENCES.md)。
+`main` 分支维护 C# / WPF 版。无需 .NET 的原生重构版在 [`rust` 分支](https://github.com/me1nky1225/LyricsBar/tree/rust) 独立维护，可在该分支根目录按 README 编译。两版切换前请备份 `%LOCALAPPDATA%\LyricsBar\settings.json`，详见[配置差异](https://github.com/me1nky1225/LyricsBar/blob/rust/DIFFERENCES.md)。
 
 ### Gitee 稳定版 1.7.1
 

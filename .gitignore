@@ -30,4 +30,5 @@ LyricsBar-dist-backup/
 *.tmp
 .dsh-*
 
-/rust/target/
+# 在同一工作区切换 rust 分支后保留的 Cargo 构建产物
+/target/
